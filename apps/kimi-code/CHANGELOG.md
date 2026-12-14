@@ -6,7 +6,7 @@
 
 - 8a97965: Sync Tea Code with upstream Kimi Code 2.10.0.
 
-## 2.10.0
+## 2.10.0 (upstream)
 
 ### Minor Changes
 

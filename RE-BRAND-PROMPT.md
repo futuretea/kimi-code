@@ -10,7 +10,7 @@
 - 新发行分支：`tea/moonshot-<N>`
 - 上一轮对照分支：`tea/moonshot-<PREV>`（最小 diff 与 5 个治理文件的迁移来源，**禁止**将新线合入旧线）
 
-已发布对照：`2.4.1` / `tea/moonshot-241`、`2.4.0` / `tea/moonshot-240`、`2.3.2` / `tea/moonshot-232`、`2.3.1` / `tea/moonshot-231`。
+已发布对照：`2.10.0` / `tea/moonshot-2100`、`2.4.1` / `tea/moonshot-241`、`2.4.0` / `tea/moonshot-240`、`2.3.2` / `tea/moonshot-232`、`2.3.1` / `tea/moonshot-231`。
 
 > **基线硬约束**：功能基线只使用 `<TAG>`（`<SHA>`）。fork `main` 和上游 `main` **都不是**基线，严禁合入 `main` 上 `<TAG>` 之后的提交。
 
@@ -32,7 +32,7 @@
 1. **建线并迁移最小 diff**
    - 从 `<TAG>`（`<SHA>`）切出新 worktree 与分支 `tea/moonshot-<N>`（不得从 `main` 切，不得把新线合进旧线）。
    - 将上一轮 `tea/moonshot-<PREV>` 的最小 re-brand 变更与 5 个治理文件（`CONTRACT.md`、`REVIEW.md`、`tea-guard.yaml`、`RE-BRAND-PROMPT.md`、`scripts/check-rebrand.mjs`）移植到新线。
-   - 按 `CONTRACT.md` 同步 12 处切线字面量至 `tea/moonshot-<N>`，并确保 `.changeset/config.json` 使用 `"@changesets/cli/changelog"`（禁用 `@changesets/changelog-github`）；将 `apps/kimi-code/package.json` 置为距 `<VER>` 恰好 1 步的 pre-release 版本（连续迭代沿用上一已发布 Tea 版本；跨多版本跳跃如 `2.4.1 → 2.10.0` 则置为 `2.9.0`），并配置指向 `@futuretea/tea-code` 的 changeset 使其单次 `changeset version` 精确到达 `<VER>`（不改共享包版本，且文案严禁 `@` 上游作者）。
+   - 按 `CONTRACT.md` 同步 12 处切线字面量至 `tea/moonshot-<N>`，并确保 `.changeset/config.json` 使用 `"@changesets/cli/changelog"`（禁用 `@changesets/changelog-github`）；将上游 `apps/kimi-code/CHANGELOG.md` 中已存在的 `## <VER>` 重命名为 `## <VER> (upstream)`，避免发版后形成重复 `## <VER>` 标题导致 `changesets/action` 误发上游带 `@author` 的 Release Note；将 `apps/kimi-code/package.json` 置为距 `<VER>` 恰好 1 步的 pre-release 版本（连续迭代沿用上一已发布 Tea 版本；跨多版本跳跃如 `2.4.1 → 2.10.0` 则置为 `2.9.0`），并配置指向 `@futuretea/tea-code` 的 changeset 使其单次 `changeset version` 精确到达 `<VER>`（不改共享包版本，且文案严禁 `@` 上游作者）。
 2. **机械门禁初筛（秒级定位上游变动）**
    - 运行 `tea-guard check --all --format agent`：用 `docs` 检查发现上游重构挪动的接缝文件，用 `graph`/`pattern` 发现上游新增的 `resolveKimiHome`、裸 `KIMI_CODE_HOME` / `.kimi-code`、复活的 CDN 更新器或非 npm-only release job。
    - 运行 `tea-guard check --diff <TAG> --format agent`：校验 12 处切线文件 `co-change` 同步。

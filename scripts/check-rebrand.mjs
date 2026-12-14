@@ -308,10 +308,40 @@ function findAuthorMentions(text) {
   return [...new Set(hits)];
 }
 
-function extractTopChangelogSection(changelog, version) {
+function extractChangelogSections(changelog, version) {
   const heading = `## ${version}`;
   const sections = changelog.split(/(?=^## )/m);
-  return sections.find((section) => section.split(/\r?\n/, 1)[0]?.trim() === heading) ?? null;
+  return sections.filter((section) => section.split(/\r?\n/, 1)[0]?.trim() === heading);
+}
+
+function checkChangelogForVersion(root, targetVersion, preRelease, errors) {
+  const changelogText = readText(root, 'apps/kimi-code/CHANGELOG.md');
+  if (!changelogText) {
+    errors.push('Missing apps/kimi-code/CHANGELOG.md');
+    return;
+  }
+  const sections = extractChangelogSections(changelogText, targetVersion);
+  if (preRelease) {
+    if (sections.length > 0) {
+      errors.push(
+        `apps/kimi-code/CHANGELOG.md already contains ${sections.length} '## ${targetVersion}' section(s); rename upstream heading to '## ${targetVersion} (upstream)' before release`,
+      );
+    }
+    return;
+  }
+  if (sections.length === 0) {
+    errors.push(`apps/kimi-code/CHANGELOG.md is missing section '## ${targetVersion}'`);
+    return;
+  }
+  if (sections.length > 1) {
+    errors.push(
+      `apps/kimi-code/CHANGELOG.md has ${sections.length} duplicate '## ${targetVersion}' sections; rename upstream heading to '## ${targetVersion} (upstream)'`,
+    );
+  }
+  const mentions = [...new Set(sections.flatMap((section) => findAuthorMentions(section)))];
+  if (mentions.length > 0) {
+    errors.push(`apps/kimi-code/CHANGELOG.md ## ${targetVersion} contains @mentions: ${mentions.join(', ')}`);
+  }
 }
 
 function checkVersionAndChangesets(root, targetVersion, preRelease) {
@@ -330,16 +360,7 @@ function checkVersionAndChangesets(root, targetVersion, preRelease) {
     if (files.length > 0) {
       errors.push(`Residual pending changeset(s) on released branch: ${files.join(', ')}`);
     }
-    const changelogText = readText(root, 'apps/kimi-code/CHANGELOG.md');
-    const topSection = changelogText ? extractTopChangelogSection(changelogText, targetVersion) : null;
-    if (!topSection) {
-      errors.push(`apps/kimi-code/CHANGELOG.md is missing top section '## ${targetVersion}'`);
-    } else {
-      const mentions = findAuthorMentions(topSection);
-      if (mentions.length > 0) {
-        errors.push(`apps/kimi-code/CHANGELOG.md ## ${targetVersion} contains @mentions: ${mentions.join(', ')}`);
-      }
-    }
+    checkChangelogForVersion(root, targetVersion, false, errors);
     return {
       id: 'version-and-changesets',
       ok: errors.length === 0,
@@ -357,6 +378,7 @@ function checkVersionAndChangesets(root, targetVersion, preRelease) {
   }
 
   const errors = [];
+  checkChangelogForVersion(root, targetVersion, true, errors);
   let maxSeenRank = 0;
   for (const file of files) {
     const rawContent = readFileSync(join(root, '.changeset', file), 'utf-8');
