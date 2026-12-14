@@ -17,6 +17,7 @@ export interface RgProbe {
 
 export interface EnsureRgPathOptions {
   readonly signal?: AbortSignal;
+  readonly shareDir?: string;
   readonly allowCachedFallback?: boolean;
   readonly environment?: Environment;
 }
@@ -40,7 +41,7 @@ export async function ensureRgPath(
 
   if (options.allowCachedFallback === true) {
     throwIfAborted(options.signal);
-    const cached = shareBinRgPath(options.environment);
+    const cached = shareBinRgPath(options.environment, options.shareDir);
     const cachedRun = await probe.exec([cached, '--version']).catch(() => ({ exitCode: -1 }));
     if (cachedRun.exitCode === 0) {
       return { path: cached, source: 'share-bin-cached' };

@@ -99,6 +99,7 @@ vi.mock('@moonshot-ai/kimi-telemetry', () => ({
 }));
 
 beforeEach(() => {
+  vi.stubEnv('TEA_CODE_HOME', '/tmp/kimi-export-home');
   vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.kimi.com');
   resetKimiRegionCache();
   tmp = mkdtempSync(join(tmpdir(), 'kimi-export-'));

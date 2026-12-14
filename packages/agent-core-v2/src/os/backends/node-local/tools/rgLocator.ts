@@ -85,8 +85,11 @@ function getShareDir(): string {
   return join(homedir(), '.kimi-code');
 }
 
-function rgBaseUrl(resolveRegion: (() => KimiRegion | undefined) | undefined): string {
-  const region = resolveRegion?.() ?? resolveKimiRegion();
+function rgBaseUrl(
+  resolveRegion: (() => KimiRegion | undefined) | undefined,
+  shareDir?: string,
+): string {
+  const region = resolveRegion?.() ?? resolveKimiRegion(shareDir === undefined ? undefined : { homeDir: shareDir });
   return `${kimiRegionProfile(region).cdnBase}/rg`;
 }
 
@@ -203,7 +206,7 @@ async function resolveRemoteRgPath(
   const cached = await probe.exec([binPath, '--version']).catch(() => ({ exitCode: -1 }));
   if (cached.exitCode === 0) return { path: binPath, source: 'share-bin-cached' };
   throwIfAborted(options.signal);
-  await installRemoteRg(probe, environment, binDir, binPath, options.resolveRegion);
+  await installRemoteRg(probe, environment, binDir, binPath, options.resolveRegion, options.shareDir);
   const installed = await probe.exec([binPath, '--version']).catch(() => ({ exitCode: -1 }));
   if (installed.exitCode !== 0) {
     throw new Error2(
@@ -220,6 +223,7 @@ async function installRemoteRg(
   binDir: string,
   binPath: string,
   resolveRegion: (() => KimiRegion | undefined) | undefined,
+  shareDir?: string,
 ): Promise<void> {
   const host = environment.host;
   if (host === undefined) {
@@ -243,7 +247,7 @@ async function installRemoteRg(
       'environment does not provide fs for the ripgrep install',
     );
   }
-  const binary = await downloadRgBinary(target, resolveRegion);
+  const binary = await downloadRgBinary(target, resolveRegion, shareDir);
   await writeRemoteStagedBinary(fs, binDir, binPath, binary);
   if (host.pathClass === 'win32') return;
   await markRemoteRgExecutable(probe, binPath, host.osKind);
@@ -359,6 +363,7 @@ interface RgArchive {
 function rgArchiveForTarget(
   target: string,
   resolveRegion: (() => KimiRegion | undefined) | undefined,
+  shareDir?: string,
 ): RgArchive {
   const isOhos = target === OHOS_RG_TARGET;
   const isWindows = target.includes('windows');
@@ -375,7 +380,7 @@ function rgArchiveForTarget(
   }
   const binName = isWindows ? 'rg.exe' : 'rg';
   const extractedBinaryPath = join(`ripgrep-${version}-${target}`, binName);
-  const url = `${rgBaseUrl(resolveRegion)}/${archiveName}`;
+  const url = `${rgBaseUrl(resolveRegion, shareDir)}/${archiveName}`;
   return { archiveName, expectedSha256, url, isWindows, extractedBinaryPath };
 }
 
@@ -432,7 +437,7 @@ async function downloadAndInstallRg(
       { details: { platform: process.platform, arch: process.arch } },
     );
   }
-  const archive = rgArchiveForTarget(target, resolveRegion);
+  const archive = rgArchiveForTarget(target, resolveRegion, shareDir);
 
   const binDir = join(shareDir, 'bin');
   await mkdir(binDir, { recursive: true });
@@ -463,8 +468,9 @@ async function downloadAndInstallRg(
 async function downloadRgBinary(
   target: string,
   resolveRegion: (() => KimiRegion | undefined) | undefined,
+  shareDir?: string,
 ): Promise<Uint8Array> {
-  const archive = rgArchiveForTarget(target, resolveRegion);
+  const archive = rgArchiveForTarget(target, resolveRegion, shareDir);
   const tmp = await mkdtemp(join(tmpdir(), 'kimi-rg-'));
   try {
     const archivePath = join(tmp, archive.archiveName);
@@ -489,7 +495,7 @@ export async function extractRgFromZip(archivePath: string, destination: string)
   return extractBinaryFromZip(archivePath, 'rg.exe', destination, 'Ripgrep');
 }
 
-export function rgUnavailableMessage(cause: unknown, environment?: Environment): string {
+export function rgUnavailableMessage(cause: unknown, environment?: Environment, shareDir?: string): string {
   const detail =
     cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : 'unknown error';
   const isOhos = isOpenHarmonyEnvironment(environment);
@@ -518,7 +524,7 @@ export function rgUnavailableMessage(cause: unknown, environment?: Environment):
       remoteFallback
     );
   }
-  const shareBin = getShareBinRgPath();
+  const shareBin = getShareBinRgPath(shareDir);
   return (
     `ripgrep (rg) is not available and the automatic bootstrap failed.\n` +
     `\n` +

@@ -36,7 +36,7 @@ let dir: string;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'kimi-update-install-lock-'));
-  vi.stubEnv('KIMI_CODE_HOME', dir);
+  vi.stubEnv('TEA_CODE_HOME', dir);
   fsMocks.linkError = null;
 });
 

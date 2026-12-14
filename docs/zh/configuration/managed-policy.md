@@ -102,7 +102,7 @@ update_channel = "stable"
 - **优先级最高**：受管层设置后覆盖用户 `config.toml` 和 CLI 的 `KIMI_CODE_UPDATE_CHANNEL` 环境变量（该环境变量只接受 `"latest"` 和 `"canary"`）。
 - **不自动降级**：进入 `"stable"` 渠道后，如果本机当前版本高于或等于稳定渠道指针版本，客户端会原地等待，等稳定渠道推出更高版本后再升级，不会自动降级。
 - **指针尚未发布**：如果 `"stable"` 渠道指针尚未发布（HTTP 404），客户端按暂无可用更新处理，不报错，也不回退到 `"latest"`。
-- **生效范围**：CLI（启动更新检查、后台安装、`kimi upgrade`）和 Desktop（打包最新版更新检查与强制升级弹窗）都通过标准配置接口读取合并后的最终值；Desktop 的 Canary 和 Preview 构建仍按各自构建版本行为处理。
+- **生效范围**：CLI（启动更新检查、后台安装、`tea-code upgrade`）和 Desktop（打包最新版更新检查与强制升级弹窗）都通过标准配置接口读取合并后的最终值；Desktop 的 Canary 和 Preview 构建仍按各自构建版本行为处理。
 - **强制升级**：云端 `client_upgrade_policy` 可通过 `channels.stable.cli_min_version` / `channels.stable.desktop_min_version` 单独配置稳定渠道的最低版本；未配置时不回退到全局最低版本，即不触发强制升级。
 
 ### 受管 hooks（`[[hooks]]`）
@@ -156,7 +156,7 @@ hook 的完整输入输出协议、退出码 `2` 阻断语义见 [Hooks](../cust
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `allowed_providers` | `array<string>` | 允许的供应商白名单，同时匹配供应商**名称**（如 `managed:kimi-code`）和供应商**类型**（如 `kimi`）；命中其一即通过 |
+| `allowed_providers` | `array<string>` | 允许的供应商白名单，同时匹配供应商**名称**（如 `managed:kimi-code`）和供应商**类型**（如 `tea-code`）；命中其一即通过 |
 | `allowed_models` | `array<string>` | 允许的模型白名单，同时匹配模型**别名**（如 `kimi-code/k3`）和模型 **ID**（如 `k3`）；命中其一即通过 |
 | `denied_models` | `array<string>` | 拒绝的模型黑名单，匹配别名或模型 ID；优先于 `allowed_models` |
 
@@ -204,7 +204,7 @@ hook 的完整输入输出协议、退出码 `2` 阻断语义见 [Hooks](../cust
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `allow_managed_only` | `boolean` | `false` | 设为 `true` 时仅加载受管目录 `plugins/` 下的插件，忽略用户 `~/.kimi-code/plugins/installed.json` 中的自装插件以及内置能力（如 `kimi-cu`、`kimi-webbridge`）的自动安装 |
+| `allow_managed_only` | `boolean` | `false` | 设为 `true` 时仅加载受管目录 `plugins/` 下的插件，忽略用户 `~/.tea-code/plugins/installed.json` 中的自装插件以及内置能力（如 `kimi-cu`、`kimi-webbridge`）的自动安装 |
 | `allowed_plugins` | `array<string>` | — | 允许的插件 ID 白名单，对所有来源（含受管插件）生效 |
 | `denied_plugins` | `array<string>` | — | 拒绝的插件 ID 黑名单，对所有来源（含受管插件）生效，优先于 `allowed_plugins` |
 
@@ -241,7 +241,7 @@ MCP 来源优先级从低到高如下（同名 server 由高优先级来源接�
 | 来源 | 优先级 | 说明 |
 | --- | --- | --- |
 | `plugin` | `0` | 插件提供的 MCP server |
-| `user` | `10` | `~/.kimi-code/mcp.json` |
+| `user` | `10` | `~/.tea-code/mcp.json` |
 | `project-root` | `20` | 仓库根目录 `.mcp.json` |
 | `workspace` | `30` | 项目 `.kimi-code/mcp.json` |
 | `runtime` | `50` | 运行时动态添加的 server |
@@ -292,7 +292,7 @@ MCP 来源优先级从低到高如下（同名 server 由高优先级来源接�
 
 不含 `transport`、`command`、`url` 的条目被视为**局部覆盖项**，只允许包含 `enabled`、`deferred`、`enabledTools`、`disabledTools` 四个字段（写其他字段会校验失败）。
 
-在受管 `mcp.json` 中将某个名称写为 `{ "enabled": false }`，会在所有更低优先级的来源中**全局否决**该名称的 server——即使员工在 `~/.kimi-code/mcp.json` 或项目 `.mcp.json` 中定义了同名 server，也不会拉起进程。
+在受管 `mcp.json` 中将某个名称写为 `{ "enabled": false }`，会在所有更低优先级的来源中**全局否决**该名称的 server——即使员工在 `~/.tea-code/mcp.json` 或项目 `.mcp.json` 中定义了同名 server，也不会拉起进程。
 
 ```json
 {
@@ -304,7 +304,7 @@ MCP 来源优先级从低到高如下（同名 server 由高优先级来源接�
 
 ## 受管插件：`plugins/`
 
-管理员可以把标准[插件包](../customization/plugins.md)直接放入 `<osManagedRoot>/plugins/<dir>/`，每个直属子目录是一个插件根目录，包含 `kimi.plugin.json` 或 `.kimi-plugin/plugin.json` 清单。Kimi Code 原地只读加载这些插件，不会把它们复制到 `~/.kimi-code`，也不会写入用户的 `plugins/installed.json`。
+管理员可以把标准[插件包](../customization/plugins.md)直接放入 `<osManagedRoot>/plugins/<dir>/`，每个直属子目录是一个插件根目录，包含 `kimi.plugin.json` 或 `.kimi-plugin/plugin.json` 清单。Kimi Code 原地只读加载这些插件，不会把它们复制到 `~/.tea-code`，也不会写入用户的 `plugins/installed.json`。
 
 ### 冲突与只读保护
 

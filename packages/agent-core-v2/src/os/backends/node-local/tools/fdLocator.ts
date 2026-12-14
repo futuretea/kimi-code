@@ -148,14 +148,16 @@ export function getRemoteFdAssetName(osKind: string, osArch: string): string | n
 export function fdArchiveUrl(
   assetName: string,
   resolveRegion?: () => KimiRegion | undefined,
+  shareDir?: string,
 ): string {
-  const region = resolveRegion?.() ?? resolveKimiRegion();
+  const region = resolveRegion?.() ?? resolveKimiRegion(shareDir === undefined ? undefined : { homeDir: shareDir });
   return `${kimiRegionProfile(region).cdnBase}/fd/${assetName}`;
 }
 
 function fdArchiveForAsset(
   assetName: string,
   resolveRegion?: () => KimiRegion | undefined,
+  shareDir?: string,
 ): FdArchive {
   const expectedSha256 = FD_ARCHIVE_SHA256[assetName];
   if (expectedSha256 === undefined) {
@@ -174,7 +176,7 @@ function fdArchiveForAsset(
   return {
     assetName,
     expectedSha256,
-    url: fdArchiveUrl(assetName, resolveRegion),
+    url: fdArchiveUrl(assetName, resolveRegion, shareDir),
     isWindows,
     isOhos,
     extractedBinaryPath,
@@ -269,8 +271,9 @@ async function fetchAndExtractFdArchive(archive: FdArchive, tmp: string): Promis
 async function readFdBinary(
   assetName: string,
   resolveRegion?: () => KimiRegion | undefined,
+  shareDir?: string,
 ): Promise<Buffer> {
-  const archive = fdArchiveForAsset(assetName, resolveRegion);
+  const archive = fdArchiveForAsset(assetName, resolveRegion, shareDir);
   const tmp = await mkdtemp(join(tmpdir(), 'kimi-fd-'));
   try {
     const bytes = await readFile(await fetchAndExtractFdArchive(archive, tmp));
@@ -299,7 +302,7 @@ function downloadLocalFdWithLock(
           { details: { platform: process.platform, arch: process.arch } },
         );
       }
-      const archive = fdArchiveForAsset(assetName, resolveRegion);
+      const archive = fdArchiveForAsset(assetName, resolveRegion, shareDir);
       const tmp = await mkdtemp(join(tmpdir(), 'kimi-fd-'));
       try {
         const extracted = await fetchAndExtractFdArchive(archive, tmp);
@@ -371,7 +374,7 @@ async function installRemoteFd(
   }
   const binPath = cachedFdPath(shareDir, environment);
   const binDir = environment.path?.dirname(binPath) ?? dirname(binPath);
-  const bytes = await readFdBinary(assetName, resolveRegion);
+  const bytes = await readFdBinary(assetName, resolveRegion, shareDir);
   await writeRemoteStagedBinary(fs, binDir, binPath, bytes);
   if (host.pathClass !== 'win32') {
     await markRemoteBinaryExecutable(probe, binPath, host.osKind);

@@ -102,7 +102,7 @@ update_channel = "stable"
 - **Highest priority**: a managed value overrides user `config.toml` and the CLI `KIMI_CODE_UPDATE_CHANNEL` environment variable (the environment variable itself accepts only `"latest"` and `"canary"`).
 - **No automatic downgrade**: after a device enters the `"stable"` channel, if its installed version is newer than or equal to the stable pointer, the client waits until the stable channel publishes a newer version instead of downgrading automatically.
 - **Unpublished pointer**: if the `"stable"` channel pointer has not been published yet (HTTP 404), clients treat it as no available update instead of reporting a check error or falling back to `"latest"`.
-- **Scope**: the CLI (startup update checks, background installs, `kimi upgrade`) and Desktop (update checks on packaged latest builds and the forced-upgrade dialog) both read the merged value through the standard configuration interfaces. Desktop Canary and Preview builds keep their build-defined behavior.
+- **Scope**: the CLI (startup update checks, background installs, `tea-code upgrade`) and Desktop (update checks on packaged latest builds and the forced-upgrade dialog) both read the merged value through the standard configuration interfaces. Desktop Canary and Preview builds keep their build-defined behavior.
 - **Forced upgrades**: the cloud `client_upgrade_policy` can configure `channels.stable.cli_min_version` / `channels.stable.desktop_min_version` separately for the stable channel. When unset, stable devices do not fall back to the global minimum version and are not forced to upgrade.
 
 ### Managed hooks (`[[hooks]]`)
@@ -156,7 +156,7 @@ Restricts allowed providers and models, enforced before each request, on model s
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `allowed_providers` | `array<string>` | Allowed provider list; matches either the provider **name** (such as `managed:kimi-code`) or provider **type** (such as `kimi`) |
+| `allowed_providers` | `array<string>` | Allowed provider list; matches either the provider **name** (such as `managed:kimi-code`) or provider **type** (such as `tea-code`) |
 | `allowed_models` | `array<string>` | Allowed model list; matches either the model **alias** (such as `kimi-code/k3`) or model **ID** (such as `k3`) |
 | `denied_models` | `array<string>` | Denied model list; matches alias or model ID and takes precedence over `allowed_models` |
 
@@ -204,7 +204,7 @@ Restricts plugin sources and plugin IDs (normalized to lowercase before glob mat
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `allow_managed_only` | `boolean` | `false` | When `true`, loads only plugins from the managed `plugins/` directory, ignoring user-installed plugins in `~/.kimi-code/plugins/installed.json` and automatic installation of built-in capabilities (such as `kimi-cu` and `kimi-webbridge`) |
+| `allow_managed_only` | `boolean` | `false` | When `true`, loads only plugins from the managed `plugins/` directory, ignoring user-installed plugins in `~/.tea-code/plugins/installed.json` and automatic installation of built-in capabilities (such as `kimi-cu` and `kimi-webbridge`) |
 | `allowed_plugins` | `array<string>` | — | Allowed plugin ID list; applies to all sources, including managed plugins |
 | `denied_plugins` | `array<string>` | — | Denied plugin ID list; applies to all sources, including managed plugins, and takes precedence over `allowed_plugins` |
 
@@ -241,7 +241,7 @@ MCP source priority from lowest to highest (a higher-priority source takes over 
 | Source | Priority | Description |
 | --- | --- | --- |
 | `plugin` | `0` | MCP servers from user-installed plugins |
-| `user` | `10` | `~/.kimi-code/mcp.json` |
+| `user` | `10` | `~/.tea-code/mcp.json` |
 | `project-root` | `20` | Repository root `.mcp.json` |
 | `workspace` | `30` | Project `.kimi-code/mcp.json` |
 | `runtime` | `50` | Servers added dynamically at runtime |
@@ -292,7 +292,7 @@ Common fields (shared by all three transports):
 
 Entries without `transport`, `command`, or `url` are treated as **partial overrides** and may only set `enabled`, `deferred`, `enabledTools`, and `disabledTools` (any other field fails validation).
 
-Setting an entry to `{ "enabled": false }` in managed `mcp.json` **globally vetoes** that server name across all lower-priority sources: even if an employee defines the same server in `~/.kimi-code/mcp.json` or a project `.mcp.json`, its process never starts.
+Setting an entry to `{ "enabled": false }` in managed `mcp.json` **globally vetoes** that server name across all lower-priority sources: even if an employee defines the same server in `~/.tea-code/mcp.json` or a project `.mcp.json`, its process never starts.
 
 ```json
 {
@@ -304,7 +304,7 @@ Setting an entry to `{ "enabled": false }` in managed `mcp.json` **globally veto
 
 ## Managed plugins: `plugins/`
 
-Administrators can place standard [plugin packages](../customization/plugins.md) directly under `<osManagedRoot>/plugins/<dir>/`, where each direct subdirectory is a plugin root containing a `kimi.plugin.json` or `.kimi-plugin/plugin.json` manifest. Kimi Code loads these plugins read-only in place: it never copies them into `~/.kimi-code` and never writes them to the user's `plugins/installed.json`.
+Administrators can place standard [plugin packages](../customization/plugins.md) directly under `<osManagedRoot>/plugins/<dir>/`, where each direct subdirectory is a plugin root containing a `kimi.plugin.json` or `.kimi-plugin/plugin.json` manifest. Kimi Code loads these plugins read-only in place: it never copies them into `~/.tea-code` and never writes them to the user's `plugins/installed.json`.
 
 ### Conflicts and read-only protection
 

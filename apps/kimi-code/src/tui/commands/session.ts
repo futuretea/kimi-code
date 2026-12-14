@@ -86,7 +86,7 @@ export async function handleForkCommand(host: SlashCommandHost, _args: string): 
 function forkResumeCommand(workDir: string, forkId: string): string {
   const dir = quoteShellArg(workDir);
   const changeDir = process.platform === 'win32' ? `pushd ${dir}` : `cd ${dir}`;
-  return `${changeDir} && kimi --resume ${quoteShellArg(forkId)}`;
+  return `${changeDir} && tea-code --resume ${quoteShellArg(forkId)}`;
 }
 
 export async function handleExportMdCommand(host: SlashCommandHost, args: string): Promise<void> {

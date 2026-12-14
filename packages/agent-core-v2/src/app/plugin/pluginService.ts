@@ -129,6 +129,7 @@ export class PluginService extends Service implements IPluginService {
     this.platform = bootstrap.platform;
     this.manager = new PluginManager({
       kimiHomeDir: this.homeDir,
+      forwardTeaCodeHome: bootstrap.args.forwardTeaCodeHome,
       client: this.client,
       platform: this.platform,
       availability: this.availability,

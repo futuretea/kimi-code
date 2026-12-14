@@ -86,6 +86,7 @@ export interface AcpServerOptions {
   readonly disableAuth?: boolean;
   readonly terminalAuthEnv?: Readonly<Record<string, string>>;
   readonly terminalAuthLegacyCommand?: string;
+  readonly terminalAuthLegacyArgs?: string[];
   readonly resolveOriginalsDir?: (sessionId: string) => string | undefined;
   readonly resolveSessionMode?: (sessionId: string) => AcpModeId | undefined;
   readonly resolveMainAgentBus: (sessionId: string) => IEventBus | undefined;
@@ -98,6 +99,7 @@ export class AcpServer {
   private readonly disableAuth: boolean;
   private readonly terminalAuthEnv: Readonly<Record<string, string>> | undefined;
   private readonly terminalAuthLegacyCommand: string | undefined;
+  private readonly terminalAuthLegacyArgs: string[] | undefined;
   private readonly resolveOriginalsDir: ((sessionId: string) => string | undefined) | undefined;
   private readonly resolveSessionMode: AcpServerOptions['resolveSessionMode'];
   private readonly resolveMainAgentBus: AcpServerOptions['resolveMainAgentBus'];
@@ -116,6 +118,7 @@ export class AcpServer {
     this.disableAuth = opts.disableAuth ?? false;
     this.terminalAuthEnv = opts.terminalAuthEnv;
     this.terminalAuthLegacyCommand = opts.terminalAuthLegacyCommand;
+    this.terminalAuthLegacyArgs = opts.terminalAuthLegacyArgs;
     this.resolveOriginalsDir = opts.resolveOriginalsDir;
     this.resolveSessionMode = opts.resolveSessionMode;
     this.resolveMainAgentBus = opts.resolveMainAgentBus;
@@ -167,6 +170,7 @@ export class AcpServer {
           ? buildTerminalAuthMethod({
               env: this.terminalAuthEnv,
               legacyCommand: this.terminalAuthLegacyCommand,
+              legacyArgs: this.terminalAuthLegacyArgs,
             })
           : TERMINAL_AUTH_METHOD,
       ],

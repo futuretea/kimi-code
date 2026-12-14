@@ -14,8 +14,8 @@ const versionScript = fileURLToPath(new URL('./version-release.mjs', import.meta
 const dirs = [];
 const sha = 'a'.repeat(40);
 const otherSha = 'b'.repeat(40);
-const branch = 'release/test';
-const name = desktop ? 'kimi-code-app' : '@moonshot-ai/kimi-code';
+const branch = 'tea/moonshot-2100';
+const name = desktop ? 'kimi-code-app' : '@futuretea/tea-code';
 const path = desktop ? 'apps/desktop' : 'apps/kimi-code';
 const tag = desktop ? `kimi-code-desktop@1.0.1` : `${name}@1.0.1`;
 
@@ -106,8 +106,9 @@ test('accepts only the tested release commit', () => {
   for (const invalid of ['', 'main', sha.slice(0, 8)]) {
     assert.match(run(f, 'check', { GITHUB_SHA: invalid }).stderr, /full commit SHA/);
   }
-  assert.match(run(f, 'check', { GITHUB_REF: 'refs/heads/main', GITHUB_REF_NAME: 'main' }).stderr, /release\/\*/);
-  assert.match(run(f, 'check', { GITHUB_REF: `refs/tags/${branch}` }).stderr, /release\/\*/);
+  assert.match(run(f, 'check', { GITHUB_REF: 'refs/heads/main', GITHUB_REF_NAME: 'main' }).stderr, /tea\/moonshot-2100/);
+  assert.match(run(f, 'check', { GITHUB_REF: 'refs/heads/tea/moonshot-241', GITHUB_REF_NAME: 'tea/moonshot-241' }).stderr, /tea\/moonshot-2100/);
+  assert.match(run(f, 'check', { GITHUB_REF: `refs/tags/${branch}` }).stderr, /tea\/moonshot-2100/);
 });
 
 test('rejects an old plan and unconsumed changesets', () => {
@@ -118,7 +119,8 @@ test('rejects an old plan and unconsumed changesets', () => {
   writeFileSync(join(f.dir, path, 'package.json'), JSON.stringify({ name, version: '1.0.2', private: desktop }));
   assert.match(run(f, 'check').stderr, /no longer matches/);
   const next = fixture();
-  assert.match(run(next, 'check', { GITHUB_REF: 'refs/heads/release/next', GITHUB_REF_NAME: 'release/next' }).stderr, /version PR/);
+  writeFileSync(join(next.dir, '.changeset/release-plan.json'), JSON.stringify({ branch: 'tea/moonshot-241', packages: [{ name, version: '1.0.1', private: desktop, path }] }));
+  assert.match(run(next, 'check').stderr, /version PR/);
 });
 
 void test('release plan checks do not depend on a separate CI run', () => {
@@ -152,7 +154,7 @@ test('prepares a draft and retries an interrupted release from the same SHA', ()
 });
 
 function addCliToPlan(f) {
-  const cli = { name: '@moonshot-ai/kimi-code', path: 'apps/kimi-code', version: '2.0.0', private: false };
+  const cli = { name: '@futuretea/tea-code', path: 'apps/kimi-code', version: '2.0.0', private: false };
   mkdirSync(join(f.dir, cli.path), { recursive: true });
   writeFileSync(join(f.dir, cli.path, 'package.json'), JSON.stringify(cli));
   const planFile = join(f.dir, '.changeset/release-plan.json');
@@ -259,8 +261,8 @@ void test('only CLI-only installs opt out of the Electron rebuild', () => {
 void test('workflow release titles use product names and full versions', () => {
   const workflow = (name) => readFileSync(fileURLToPath(new URL(`../.github/workflows/${name}`, import.meta.url)), 'utf8');
   const stable = workflow('release.yml');
-  assert.match(stable, /RELEASE_VERSION: \$\{\{ steps\.kimi-release\.outputs\.version \}\}/);
-  assert.match(stable, /gh release edit "\$RELEASE_TAG" --title "Kimi Code CLI \$\{RELEASE_VERSION\}"/);
+  assert.match(stable, /branches: \['tea\/moonshot-2100'\]/);
+  assert.doesNotMatch(stable, /vscode-publish\.yml|deploy-docs|publish-native-assets|desktop-build\.yml/);
   const canary = workflow('canary-release.yml');
   assert.equal(canary.split('--title "Kimi Code CLI ${CANARY_VERSION}"').length - 1, 2);
   assert.doesNotMatch(canary, /--title "\$CANARY_TAG"/);
@@ -359,7 +361,6 @@ void test('release workflow runs candidate tests directly and supports manual SH
   assert.doesNotMatch(workflow, /gh workflow run ci\.yml/);
   assert.doesNotMatch(workflow, /gh run watch/);
   assert.doesNotMatch(workflow, /ci-run-id/);
-  assert.match(workflow, /github\.run_attempt > 1/);
   const ci = readFileSync(fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url)), 'utf8');
   assert.doesNotMatch(ci, /branches:\n\s+- 'release\/\*'/);
   assert.match(ci, /pull_request:\n\s+branches-ignore:\n\s+- 'release\/\*'/);

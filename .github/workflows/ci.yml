@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - tea/moonshot-2100
 
   workflow_dispatch:
 
@@ -19,7 +20,7 @@ permissions:
 # branch waits, and GitHub keeps only the latest waiting run. Release branches
 # group by commit, so their runs never wait on each other.
 concurrency:
-  group: ci-${{ github.ref }}-${{ startsWith(github.ref, 'refs/heads/release/') && github.sha || '' }}
+  group: ci-${{ github.ref }}-${{ (startsWith(github.ref, 'refs/heads/release/') || github.ref == 'refs/heads/tea/moonshot-2100') && github.sha || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

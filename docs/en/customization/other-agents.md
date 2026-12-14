@@ -1,19 +1,19 @@
 # Working with Other Agents
 
-Kimi Code CLI and the Kimi Code desktop app include a built-in **Kimi Agent Protocol (KAP)** local server, allowing other AI agents — such as Claude Code, Codex, and Cursor — to interact directly with your local Kimi Code: handing off sessions in either direction, organizing session history across workspaces, or assembling an Agent Team for multi-round plan discussions.
+Tea Code CLI and the Kimi Code desktop app include a built-in **Kimi Agent Protocol (KAP)** local server, allowing other AI agents — such as Claude Code, Codex, and Cursor — to interact directly with your local Kimi Code: handing off sessions in either direction, organizing session history across workspaces, or assembling an Agent Team for multi-round plan discussions.
 
 ## Choosing an integration method
 
 | What you want to do | Protocol & usage | Characteristics |
 | --- | --- | --- |
-| Run one-shot tasks such as benchmarks or fire-and-collect prompts | `kimi -p` — see [Print mode](../reference/kimi-command.md#print-mode) | Executes a single unattended prompt and exits once finished. |
-| Embed Kimi Code into another client such as an IDE or custom client | ACP via `kimi acp` — see [Kimi Code ACP](../reference/kimi-acp.md) | Connects to ACP-capable editors (Zed, JetBrains, etc.), bound to the host window with editor-delegated file and terminal operations. |
+| Run one-shot tasks such as benchmarks or fire-and-collect prompts | `tea-code -p` — see [Print mode](../reference/kimi-command.md#print-mode) | Executes a single unattended prompt and exits once finished. |
+| Embed Kimi Code into another client such as an IDE or custom client | ACP via `tea-code acp` — see [Kimi Code ACP](../reference/kimi-acp.md) | Connects to ACP-capable editors (Zed, JetBrains, etc.), bound to the host window with editor-delegated file and terminal operations. |
 | Collaborate across agents or manage sessions | Kimi Agent Protocol (this guide) | Connects to your local Kimi Code for richer multi-turn workflows: bidirectional session handoff, cross-workspace session cleanup, and Agent-to-Agent discussions. |
 
 ## Prerequisites
 
-- **Version requirements**: Kimi Code CLI >= v2.7.0; Kimi Code Desktop >= v1.4.0;
-- **Logged in or model configured**: Complete login (`kimi login`) or configure a model provider beforehand — see [Getting Started](../guides/getting-started.md).
+- **Version requirements**: Tea Code CLI >= v2.7.0; Kimi Code Desktop >= v1.4.0;
+- **Logged in or model configured**: Complete login (`tea-code login`) or configure a model provider beforehand — see [Getting Started](../guides/getting-started.md).
 
 ## Usage scenarios
 
@@ -56,4 +56,4 @@ A minimal example — combine and adapt freely for your workflow:
 ## Related docs
 
 - [Print mode](../reference/kimi-command.md#print-mode) — one-shot runs, structured JSONL output, and exit codes
-- [Using in IDEs](./ides.md) — connect Zed and JetBrains IDEs via `kimi acp`
+- [Using in IDEs](./ides.md) — connect Zed and JetBrains IDEs via `tea-code acp`

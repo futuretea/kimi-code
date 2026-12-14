@@ -58,6 +58,7 @@ export function createCliCommandHarness(): CliCommandHarness {
     const currentTelemetryBootstrap = getTelemetryBootstrap();
     harness ??= createKimiHarness({
       homeDir: currentTelemetryBootstrap.homeDir,
+      forwardTeaCodeHome: true,
       identity,
       clientKind: CLI_CLIENT_KIND,
       telemetry: telemetryClient,

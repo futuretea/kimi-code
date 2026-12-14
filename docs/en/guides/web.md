@@ -1,15 +1,15 @@
 # Using Kimi Code in the browser
 
-Kimi Code Web is the browser-based graphical interface built into Kimi Code CLI: run `kimi web` in a terminal, and you can start sessions, chat, handle approvals, and review file changes in a browser — a friendlier interface, while sessions and data still live entirely on your machine.
+Kimi Code Web is the browser-based graphical interface built into Tea Code CLI: run `tea-code web` in a terminal, and you can start sessions, chat, handle approvals, and review file changes in a browser — a friendlier interface, while sessions and data still live entirely on your machine.
 
 ![Kimi Code Web UI](../../media/kimi-web-ui.jpg)
 
 ## Getting started
 
 <div class="step">
-<span class="step-num">1</span> <strong>Install Kimi Code CLI and log in</strong>
+<span class="step-num">1</span> <strong>Install Tea Code CLI and log in</strong>
 
-`kimi web` is a built-in CLI command — it isn't available without the CLI. See [Getting started](./getting-started.md) for installation and login.
+`tea-code web` is a built-in CLI command — it isn't available without the CLI. See [Getting started](./getting-started.md) for installation and login.
 </div>
 
 <div class="step">
@@ -58,7 +58,7 @@ The `#token=` fragment is the access credential — don't share it. Stop the ser
 
 The web UI and the CLI share the same login state, configuration (`config.toml`), and session data. Browser tab titles show the current project and session so you can distinguish tasks across tabs.
 
-Sidebar pins, order and layout, and whether you finished onboarding are kept in `ui-preferences.json` in your data directory (`~/.kimi-code/ui-preferences.json` by default) rather than in the browser, so Web on another port, Desktop, and Remote Control all show the same ones. Settings a browser already had are carried over the first time it connects.
+Sidebar pins, order and layout, and whether you finished onboarding are kept in `ui-preferences.json` in your data directory (`~/.tea-code/ui-preferences.json` by default) rather than in the browser, so Web on another port, Desktop, and Remote Control all show the same ones. Settings a browser already had are carried over the first time it connects.
 
 The web UI supports only a subset of the CLI's slash commands — see [Common slash commands](#common-slash-commands) above. Everything else usually has a point-and-click equivalent in the UI (the settings page, the model picker, the account menu, the task panel).
 
@@ -87,7 +87,7 @@ How the two sides compare:
 
 ### The port is already taken
 
-Nothing to do. `kimi web` automatically retries with the next port (58628, 58629, …) — just use the address printed in the startup banner.
+Nothing to do. `tea-code web` automatically retries with the next port (58628, 58629, …) — just use the address printed in the startup banner.
 
 ### The URL won't open in the browser
 
@@ -95,7 +95,7 @@ First check the server is still running in the terminal (it runs in the foregrou
 
 ### How to recover from an invalid token
 
-Run `kimi web rotate-token` to generate a new token, then open the new banner URL. All running instances switch to the new token automatically — no restart needed.
+Run `tea-code web rotate-token` to generate a new token, then open the new banner URL. All running instances switch to the new token automatically — no restart needed.
 
 ### Other devices on the same Wi-Fi can't connect
 
@@ -105,5 +105,5 @@ Make sure you started with `--host` (bare is fine), and use the LAN URL from the
 
 - [Print mode](../reference/kimi-command.md#print-mode) — one-shot runs, structured JSONL output, and exit codes
 - [Working with Other Agents](../customization/other-agents.md) — drive and hand off sessions from Claude Code, Codex, and Cursor
-- [kimi command](../reference/kimi-command.md#kimi-web) — all `kimi web` command-line options
+- [kimi command](../reference/kimi-command.md#kimi-web) — all `tea-code web` command-line options
 - [Remote Control](./remote-control.md) — remotely view and take over local sessions from any device over the public internet

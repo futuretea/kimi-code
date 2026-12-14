@@ -29,6 +29,7 @@ import { AgentStateService } from '#/agent/state/agentStateService';
 import { IEventBus } from '#/app/event/eventBus';
 import { ITelemetryService, noopTelemetryService } from '#/app/telemetry/telemetry';
 import { IOAuthService } from '#/features/auth/auth';
+import { IBootstrapService } from '#/app/bootstrap/bootstrap';
 import type { PathClass } from '#/_base/execEnv/environmentProbe';
 import {
   PathSecurityError,
@@ -355,6 +356,10 @@ describe('GrepTool', () => {
           reg.definePartialInstance(IOAuthService, {
             getRegion: () => 'mainland-cn',
             getRegionAsync: async () => 'mainland-cn',
+          });
+          reg.definePartialInstance(IBootstrapService, {
+            homeDir: '/tmp/tea-test-home',
+            args: { requestHeaders: {} },
           });
           reg.defineInstance(ISessionSkillCatalog, {
             _serviceBrand: undefined,

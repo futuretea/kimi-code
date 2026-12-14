@@ -8,7 +8,6 @@ import {
   DEFAULT_TUI_CONFIG,
   DEFAULT_WHEEL_SCROLL_LINES,
   detectTuiModeFallback,
-  INVALID_TUI_CONFIG_MESSAGE,
   loadTuiConfig,
   normalizeTuiConfig,
   parseTuiConfig,
@@ -43,7 +42,7 @@ describe('TUI config', () => {
     expect(result).toEqual(DEFAULT_TUI_CONFIG);
     expect(result.tuiMode).toBeUndefined();
     const text = readFileSync(filePath, 'utf-8');
-    expect(text).toContain('Client preferences for kimi-code.');
+    expect(text).toContain('Client preferences for tea-code.');
     expect(text).toContain('theme = "auto"');
     expect(text).toContain('# tui_mode = "fullscreen"');
     expect(text).not.toContain('\ntui_mode =');
@@ -276,7 +275,7 @@ command = "   "
     );
 
     expect(error).toBeInstanceOf(TuiConfigParseError);
-    expect((error as TuiConfigParseError).message).toBe(INVALID_TUI_CONFIG_MESSAGE);
+    expect((error as TuiConfigParseError).message).toBe(`Invalid TUI config in ${filePath}; using defaults.`);
     expect((error as TuiConfigParseError).fallback).toEqual(DEFAULT_TUI_CONFIG);
     expect(readFileSync(filePath, 'utf-8')).toBe('[[[');
   });
@@ -351,8 +350,8 @@ command = "   "
 
   it('removes the survey setting line without disturbing comments or tables', async () => {
     writeFileSync(filePath, [
-      '# ~/.kimi-code/tui.toml',
-      '# Client preferences for kimi-code.',
+      '# Tea Code TUI configuration',
+      '# Client preferences for tea-code.',
       'theme = "dark" # "auto" | "dark" | "light"',
       '# my own note',
       'disable_feedback_survey = true',
@@ -367,8 +366,8 @@ command = "   "
     await removeLegacySurveySetting(filePath);
 
     expect(readFileSync(filePath, 'utf-8')).toBe([
-      '# ~/.kimi-code/tui.toml',
-      '# Client preferences for kimi-code.',
+      '# Tea Code TUI configuration',
+      '# Client preferences for tea-code.',
       'theme = "dark" # "auto" | "dark" | "light"',
       '# my own note',
       '# disable_feedback_survey = false',

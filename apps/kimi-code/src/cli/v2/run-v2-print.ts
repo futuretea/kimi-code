@@ -36,7 +36,6 @@ import {
   parseAgentFileText,
   resolveAgentPath,
   resolveAgentTaskConfig,
-  resolveKimiHome,
   resolvePrintBackgroundMode,
   setClampedTimeout,
   subscribeLegacyTurnEvents,
@@ -62,6 +61,7 @@ import {
   shouldEnableTelemetry,
   shutdownTelemetry,
 } from '@moonshot-ai/kimi-telemetry';
+import { getDataDir } from '#/utils/paths';
 import type { GoalUpdated } from '@moonshot-ai/agent-core-v2/features/goal/goalOps';
 import type { PermissionMode } from '@moonshot-ai/agent-core-v2/agent/permissionPolicy/types';
 import type { HookResult } from '@moonshot-ai/agent-core-v2/features/externalHooks/agent/agentExternalHooksService';
@@ -130,7 +130,7 @@ export async function runV2Print(
 
   writeExperimentalVersion(version, outputFormat, stdout, stderr);
 
-  const homeDir = resolveKimiHome();
+  const homeDir = getDataDir();
   let firstLaunch = false;
   const deviceId = createKimiDeviceId(homeDir, {
     onFirstLaunch: () => {
@@ -140,6 +140,7 @@ export async function runV2Print(
   const launchPaths = resolveLaunchPaths(opts, workDir);
   const client = new SDKRpcClientV2({
     homeDir,
+    forwardTeaCodeHome: true,
     identity: createKimiCodeHostIdentity(version),
     clientKind: CLI_CLIENT_KIND,
     nonInteractive: true,
@@ -457,7 +458,7 @@ async function resolveNativeSession(
     if ((await agent.accessor.get(IAgentPlanService).status()) === null) return;
     stderr.write(
       `Session "${sessionId}" is in Plan mode, and its plan cannot be approved in print mode; ` +
-        `review it with \`kimi -r ${sessionId}\`.\n`,
+        `review it with \`tea-code -r ${sessionId}\`.\n`,
     );
   };
 
@@ -589,7 +590,7 @@ export function formatTrustGatedMcpWarning(servers: readonly TrustGatedMcpServer
   const list = servers.map((server) => `${server.name} (${server.target})`).join(', ');
   return (
     `Warning: this project is not trusted; skipped ${servers.length} project-level MCP ${noun}: ${list}.\n` +
-    '  Run `kimi` here and choose "Trust and continue", or set KIMI_CODE_TRUST_WORKSPACE=1, to enable them.\n\n'
+    '  Run `tea-code` here and choose "Trust and continue", or set KIMI_CODE_TRUST_WORKSPACE=1, to enable them.\n\n'
   );
 }
 

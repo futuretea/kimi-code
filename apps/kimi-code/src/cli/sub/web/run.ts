@@ -411,6 +411,8 @@ async function runServerInProcess(
   const v2 = await startServer({
     host: options.host,
     port: options.port,
+    homeDir: getDataDir(),
+    forwardTeaCodeHome: true,
     serverVersion: version,
     clientKind: CLI_CLIENT_KIND,
     hostIdentity: {

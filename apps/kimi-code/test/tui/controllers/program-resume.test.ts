@@ -143,7 +143,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-alpha'],
+        argv: ['tea-code', '-r', 'ses-alpha'],
         cwd: '/workspace/project',
       },
     ]);
@@ -211,7 +211,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
       {
@@ -260,7 +260,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-valid'],
+        argv: ['tea-code', '-r', 'ses-valid'],
         cwd: '/workspace/project',
       },
       {
@@ -272,7 +272,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: recoverTime,
-        argv: ['kimi', '-r', 'ses-valid'],
+        argv: ['tea-code', '-r', 'ses-valid'],
         cwd: '/workspace/recovered',
       },
     ]);
@@ -297,7 +297,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: doneTime,
-        argv: ['kimi', '-r', 'ses-replayed'],
+        argv: ['tea-code', '-r', 'ses-replayed'],
         cwd: '/workspace/project',
       },
     ]);
@@ -335,14 +335,14 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-old'],
+        argv: ['tea-code', '-r', 'ses-old'],
         cwd: '/workspace/project',
       },
       {
         kind: 'resume',
         pid: TEST_PID,
         time: switchTime,
-        argv: ['kimi', '-r', 'ses-new'],
+        argv: ['tea-code', '-r', 'ses-new'],
         cwd: '/workspace/project',
       },
     ]);
@@ -377,7 +377,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-held'],
+        argv: ['tea-code', '-r', 'ses-held'],
         cwd: '/workspace/project',
       },
       {
@@ -405,14 +405,14 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
       {
         kind: 'resume',
         pid: TEST_PID,
         time: republishTime,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
     ]);
@@ -436,7 +436,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
       {
@@ -470,7 +470,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
       {
@@ -513,7 +513,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-before'],
+        argv: ['tea-code', '-r', 'ses-before'],
         cwd: '/workspace/project',
       },
       {
@@ -539,7 +539,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-after'],
+        argv: ['tea-code', '-r', 'ses-after'],
         cwd: '/workspace/project',
       },
       {
@@ -554,9 +554,9 @@ describe('ProgramResumeController', () => {
     mockPlatform('win32');
     const untrustedCwd = makeTempDir('kimi-osc-untrusted-');
     const trustedBin = makeTempDir('kimi-osc-bin-');
-    writeFileSync(join(untrustedCwd, 'kimi.EXE'), 'MZ-untrusted');
-    writeFileSync(join(untrustedCwd, 'kimi.CMD'), '@echo untrusted\r\n');
-    const trustedShim = join(trustedBin, 'kimi.CMD');
+    writeFileSync(join(untrustedCwd, 'tea-code.EXE'), 'MZ-untrusted');
+    writeFileSync(join(untrustedCwd, 'tea-code.CMD'), '@echo untrusted\r\n');
+    const trustedShim = join(trustedBin, 'tea-code.CMD');
     writeFileSync(trustedShim, '@echo trusted\r\n');
     vi.stubEnv('PATH', `${untrustedCwd};${trustedBin}`);
     vi.stubEnv('PATHEXT', '.COM;.EXE;.BAT;.CMD');
@@ -578,7 +578,7 @@ describe('ProgramResumeController', () => {
     ]);
 
     const soloCwd = makeTempDir('kimi-osc-solo-');
-    writeFileSync(join(soloCwd, 'kimi.CMD'), '@echo solo-untrusted\r\n');
+    writeFileSync(join(soloCwd, 'tea-code.CMD'), '@echo solo-untrusted\r\n');
     vi.stubEnv('PATH', soloCwd);
     const clearTime = harness.advanceTime(10);
     harness.state.appState.workDir = soloCwd;
@@ -686,21 +686,21 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-1'],
+        argv: ['tea-code', '-r', 'ses-1'],
         cwd: '/workspace/project',
       },
       {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-2'],
+        argv: ['tea-code', '-r', 'ses-2'],
         cwd: '/workspace/project',
       },
       {
         kind: 'resume',
         pid: TEST_PID,
         time: caughtUpTime,
-        argv: ['kimi', '-r', 'ses-2'],
+        argv: ['tea-code', '-r', 'ses-2'],
         cwd: '/workspace/project',
       },
     ]);
@@ -761,7 +761,7 @@ describe('ProgramResumeController', () => {
         kind: 'resume',
         pid: TEST_PID,
         time: 1_795_543_200,
-        argv: ['kimi', '-r', 'ses-time'],
+        argv: ['tea-code', '-r', 'ses-time'],
         cwd: '/workspace/project',
       },
     ]);

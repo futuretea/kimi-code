@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SyncDescriptor } from '#/_base/di/descriptors';
 import { DisposableStore } from '#/_base/di/lifecycle';
 import { createServices, type TestInstantiationService } from '#/_base/di/test';
 import { IOAuthService } from '#/features/auth/auth';
@@ -12,6 +13,7 @@ import {
 import { IBootstrapService } from '#/app/bootstrap/bootstrap';
 import { IConfigService } from '#/app/config/config';
 import { ITelemetryService, noopTelemetryService } from '#/app/telemetry/telemetry';
+import { IHostRequestHeaders } from '#/features/providerCatalog/catalog/model/host-request-headers';
 import { type ProviderConfig } from '#/features/providerCatalog/catalog/provider/provider';
 import { LocalFetchURLProvider } from '#/features/web/app/providers/local-fetch-url';
 import { MoonshotFetchURLProvider } from '#/features/web/app/providers/moonshot-fetch-url';
@@ -68,6 +70,10 @@ describe('WebFetchService', () => {
             domain === SERVICES_SECTION ? servicesConfig : undefined) as IConfigService['get'],
         });
         reg.defineInstance(ITelemetryService, noopTelemetryService);
+        reg.defineInstance(IHostRequestHeaders, {
+          headers: HOST_HEADERS,
+          thirdPartyHeaders: {},
+        });
         reg.define(IWebFetchService, WebFetchService);
       },
     });
@@ -109,7 +115,7 @@ describe('WebFetchService', () => {
       }
       const remoteFetch = vi.fn<typeof fetch>().mockResolvedValue(new Response('unavailable', { status: 503 }));
       vi.stubGlobal('fetch', remoteFetch);
-      const service = ix.createInstance(HostWebFetchService);
+      const service = ix.createInstance(new SyncDescriptor(HostWebFetchService)) as HostWebFetchService;
       const options = { toolCallId: 'fetch-call', signal: new AbortController().signal };
 
       const result = await service.getUrlFetcher().fetch('https://example.com/page', options);

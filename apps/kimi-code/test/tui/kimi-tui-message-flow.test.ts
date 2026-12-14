@@ -966,7 +966,7 @@ describe('KimiTUI message flow', () => {
     const { tmpdir } = await import('node:os');
     const { join } = await import('pathe');
     const home = await mkdtemp(join(tmpdir(), 'kimi-skill-history-variants-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const file = getInputHistoryFile(driver.state.appState.workDir);
     const text = '/skill:review';
     const entries = driver as unknown as {
@@ -1008,7 +1008,7 @@ describe('KimiTUI message flow', () => {
     const { tmpdir } = await import('node:os');
     const { join } = await import('pathe');
     const home = await mkdtemp(join(tmpdir(), 'kimi-skill-input-history-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const file = getInputHistoryFile(driver.state.appState.workDir);
     const pathA = '/work/A/review/SKILL.md';
     const pathB = '/work/B/review/SKILL.md';
@@ -1090,7 +1090,7 @@ describe('KimiTUI message flow', () => {
     const { tmpdir } = await import('node:os');
     const { join } = await import('pathe');
     const home = await mkdtemp(join(tmpdir(), 'kimi-skill-history-dedupe-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     try {
       driver.restoreInputText('/skill:review alpha', [{ skillName: 'review', path: pathA, start: 0 }]);
       await driver.persistInputHistory('/skill:review alpha');
@@ -2755,7 +2755,7 @@ describe('KimiTUI message flow', () => {
 
   it('mentions files from persisted workspace directories before the lazy session', async () => {
     const root = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', join(root, 'home'));
+    vi.stubEnv('TEA_CODE_HOME', join(root, 'home'));
     const workDir = join(root, 'primary');
     const extraDir = join(root, 'extra');
     await mkdir(join(extraDir, 'src'), { recursive: true });
@@ -2880,7 +2880,7 @@ describe('KimiTUI message flow', () => {
 
   it('hydrates lazy config defaults on a sessionless /reload (v2 engine)', async () => {
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     const session = makeSession({ id: 'ses-lazy' });
     const getConfig = vi.fn(
       async (): Promise<{ models: Record<string, unknown>; defaultModel?: string }> => ({
@@ -2908,7 +2908,7 @@ describe('KimiTUI message flow', () => {
 
   it('clears stale lazy defaults when the default model is removed (v2 engine)', async () => {
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     const session = makeSession({ id: 'ses-lazy' });
     const getConfig = vi.fn(
       async (): Promise<{ models: Record<string, unknown>; defaultModel?: string }> => ({
@@ -3002,7 +3002,7 @@ describe('KimiTUI message flow', () => {
 
   it('clears the stale permission default when it is removed from config (v2 engine)', async () => {
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     const session = makeSession({ id: 'ses-lazy' });
     const getConfig = vi.fn(
       async (): Promise<{
@@ -3201,7 +3201,7 @@ describe('KimiTUI message flow', () => {
   });
 
   it('tracks theme changes from slash commands', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const { driver, harness } = await makeDriver();
     harness.track.mockClear();
 
@@ -3216,7 +3216,7 @@ describe('KimiTUI message flow', () => {
 
   it('dispatches /reload-tui without reloading the active session', async () => {
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     await writeFile(
       join(homeDir, 'tui.toml'),
       `
@@ -3243,7 +3243,7 @@ command = "vim"
 
   it('dispatches /reload through session reload and applies tui.toml', async () => {
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     await writeFile(join(homeDir, 'tui.toml'), 'theme = "light"\n', 'utf-8');
     const { driver, session, harness } = await makeDriver();
     harness.track.mockClear();
@@ -4737,7 +4737,7 @@ command = "vim"
 
   it('keeps a pending skill video when another input creates the first session', async () => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const sourcePath = join(home, 'example.mp4');
     await writeFile(sourcePath, 'example video');
     const session = makeSession({
@@ -4779,7 +4779,7 @@ command = "vim"
   });
 
   it('keeps queued image parts aligned when one stashed skill attachment was removed', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const { driver, session } = await makeDriver();
     const imageStore = (driver as unknown as { imageStore: ImageAttachmentStore }).imageStore;
     const first = imageStore.addImage(new Uint8Array([1]), 'image/png', 1, 1, undefined, 'file-first');
@@ -4857,7 +4857,7 @@ command = "vim"
 
   it.each(['drain', 'steer'])('uses the cached skill video argument instead of an expired queued video part (%s)', async (delivery) => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const sourcePath = join(home, 'example.mp4');
     await writeFile(sourcePath, 'example video');
     const session = makeSession({
@@ -4911,7 +4911,7 @@ command = "vim"
 
   it.each(['image', 'video'])('preserves skill media arguments when the cache hint starts a new session (%s)', async (kind) => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const listSkills = vi.fn(async () => [
       { name: 'review', description: 'Review skill', path: '/tmp/review', source: 'user' },
     ]);
@@ -4994,7 +4994,7 @@ command = "vim"
     { prefix: '/skill:review /skill:security', skills: [{ name: 'review' }, { name: 'security' }] },
   ])('waits for a pending video before submitting a skill prompt ($prefix)', async ({ prefix, skills }) => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const sourcePath = join(home, 'example.mp4');
     await writeFile(sourcePath, 'example video');
     const session = makeSession({
@@ -5204,7 +5204,7 @@ command = "vim"
   });
 
   it('releases every queued use of shared media when the queue is discarded', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const { driver, harness } = await makeDriver();
     const imageStore = (driver as unknown as { imageStore: ImageAttachmentStore }).imageStore;
     const attachment = stagedImage(imageStore, 'file-queued');
@@ -5312,7 +5312,7 @@ command = "vim"
     'retries a failed skill video from input history (%s)',
     async (prefix) => {
       const home = await makeTempHome();
-      vi.stubEnv('KIMI_CODE_HOME', home);
+      vi.stubEnv('TEA_CODE_HOME', home);
       const sourcePath = join(home, 'example.mp4');
       await writeFile(sourcePath, 'example video');
       const promptWithSkills = vi.fn(async (_input: unknown) => {})
@@ -5674,7 +5674,7 @@ command = "vim"
   });
 
   it('keeps a skill steer media lease unclaimed by the previous turn until the consuming turn handoff', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const session = makeSession({
       listSkills: vi.fn(async () => [
         { name: 'review', description: 'Review skill', path: '/tmp/review', source: 'user' },
@@ -6374,7 +6374,7 @@ command = "vim"
   });
 
   it('uses the existing media queue policy after the selected model changes', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const session = makeSession({
       listSkills: vi.fn(async () => [
         { name: 'review', description: 'Review skill', path: '/tmp/review', source: 'user' },
@@ -8131,7 +8131,7 @@ command = "vim"
     });
 
     it('shows a failed skill draft once after it is requeued and dispatched with its media', async () => {
-      vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+      vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
       const promptWithSkills = vi
         .fn(async (_input: unknown, _skills: unknown, _options?: unknown) => {})
         .mockRejectedValueOnce(new Error('network down'));
@@ -10975,7 +10975,7 @@ capabilities = ["image_in", "video_in"]
 
   it.each(['ready', 'timeout', 'closed'] as const)('keeps a pending BTW skill video with its intended recipient (%s)', async (outcome) => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const sourcePath = join(home, 'example.mp4');
     await writeFile(sourcePath, 'example video');
     const session = makeSession({
@@ -11184,7 +11184,7 @@ capabilities = ["image_in", "video_in"]
 
   it('cancels a BTW skill prompt still waiting for media ingestion', async () => {
     const home = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const sourcePath = join(home, 'example.mp4');
     await writeFile(sourcePath, 'example video');
     const session = makeSession({
@@ -13582,7 +13582,7 @@ capabilities = ["image_in", "video_in"]
       expect(getStatus).toHaveBeenCalledTimes(previousStatusCalls + 1);
       const output = stripSgr(driver.state.transcriptContainer.render(120).join('\n'));
       expect(output).toContain(' Status ');
-      expect(output).toContain('>_ Kimi Code');
+      expect(output).toContain('>_ Tea Code');
       expect(output).toContain('Model');
       expect(output).toContain('thinking high');
       expect(output).toContain('Permissions  Never Ask');
@@ -15109,8 +15109,8 @@ capabilities = ["image_in", "video_in"]
 
   it('forks the active session and stays in the source session', async () => {
     const resumeCommand = process.platform === 'win32'
-      ? 'pushd "/tmp/proj-a" && kimi --resume "ses-fork"'
-      : "cd '/tmp/proj-a' && kimi --resume 'ses-fork'";
+      ? 'pushd "/tmp/proj-a" && tea-code --resume "ses-fork"'
+      : "cd '/tmp/proj-a' && tea-code --resume 'ses-fork'";
     const originalTitle = process.title;
     const source = makeSession({
       id: 'ses-source',
@@ -15154,8 +15154,8 @@ capabilities = ["image_in", "video_in"]
 
   it('still prints the fork resume command when the clipboard copy fails', async () => {
     const resumeCommand = process.platform === 'win32'
-      ? 'pushd "/tmp/proj-a" && kimi --resume "ses-fork"'
-      : "cd '/tmp/proj-a' && kimi --resume 'ses-fork'";
+      ? 'pushd "/tmp/proj-a" && tea-code --resume "ses-fork"'
+      : "cd '/tmp/proj-a' && tea-code --resume 'ses-fork'";
     vi.mocked(copyTextToClipboard).mockRejectedValueOnce(new Error('no clipboard'));
     const source = makeSession({ id: 'ses-source' });
     const forked = makeSession({ id: 'ses-fork' });
@@ -15209,7 +15209,7 @@ capabilities = ["image_in", "video_in"]
 
       await vi.waitFor(() => {
         expect(copyTextToClipboard).toHaveBeenCalledWith(
-          'pushd "D:\\proj" && kimi --resume "ses-fork"',
+          'pushd "D:\\proj" && tea-code --resume "ses-fork"',
         );
       });
       expect(driver.getCurrentSessionId()).toBe('ses-source');
@@ -16362,7 +16362,7 @@ describe('activity bar Ctrl+B hint', () => {
     check: (driver: MessageDriver) => Promise<void> | void,
     opening: 'started' | 'preview' = 'started',
   ): Promise<void> {
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     const base = makeStartupInput();
     const { driver, session } = await makeDriver(makeSession(), {}, {
       ...base,
@@ -16709,7 +16709,7 @@ describe('KimiTUI session rating survey', () => {
   it.each(['startup', 'switch', 'reload'] as const)(
     'reports cumulative user turns after a %s mount',
     async (mount) => {
-      vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+      vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
       vi.spyOn(Math, 'random').mockReturnValue(0);
       try {
         const session = makeSession();
@@ -16755,7 +16755,7 @@ describe('KimiTUI session rating survey', () => {
   it.each(['lazy', 'new-command'] as const)(
     'starts from zero when a new session is created through %s',
     async (creation) => {
-      vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+      vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
       vi.spyOn(Math, 'random').mockReturnValue(0);
       try {
         const session = makeSession({ getResumeState: vi.fn(() => undefined) });
@@ -16795,7 +16795,7 @@ describe('KimiTUI session rating survey', () => {
   it('runs the end-to-end rating flow after five user turns', async () => {
     vi.useFakeTimers();
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     vi.spyOn(Math, 'random').mockReturnValue(0);
     try {
       const { driver, harness } = await makeDriver();
@@ -16937,7 +16937,7 @@ describe('KimiTUI session rating survey', () => {
   it('shows the long-context survey once the context window crosses the threshold', async () => {
     vi.useFakeTimers();
     const homeDir = await makeTempHome();
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     vi.spyOn(Math, 'random').mockReturnValue(0);
     try {
       const { driver, harness } = await makeDriver();
@@ -17007,7 +17007,7 @@ describe('KimiTUI session rating survey', () => {
 
   it('ignores non-user turns for the survey warmup', async () => {
     vi.useFakeTimers();
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     vi.spyOn(Math, 'random').mockReturnValue(0);
     try {
       const { driver } = await makeDriver();
@@ -17042,7 +17042,7 @@ describe('KimiTUI session rating survey', () => {
 
       vi.useRealTimers();
       await vi.waitFor(() => {
-        expect(existsSync(join(process.env['KIMI_CODE_HOME']!, 'feedback-survey-state.json'))).toBe(
+        expect(existsSync(join(process.env['TEA_CODE_HOME']!, 'feedback-survey-state.json'))).toBe(
           true,
         );
       });
@@ -17054,7 +17054,7 @@ describe('KimiTUI session rating survey', () => {
 
   it('counts user-slash skill and plugin command turns toward the survey warmup', async () => {
     vi.useFakeTimers();
-    vi.stubEnv('KIMI_CODE_HOME', await makeTempHome());
+    vi.stubEnv('TEA_CODE_HOME', await makeTempHome());
     vi.spyOn(Math, 'random').mockReturnValue(0);
     try {
       const { driver } = await makeDriver();
@@ -17119,7 +17119,7 @@ describe('KimiTUI session rating survey', () => {
 
       vi.useRealTimers();
       await vi.waitFor(() => {
-        expect(existsSync(join(process.env['KIMI_CODE_HOME']!, 'feedback-survey-state.json'))).toBe(
+        expect(existsSync(join(process.env['TEA_CODE_HOME']!, 'feedback-survey-state.json'))).toBe(
           true,
         );
       });

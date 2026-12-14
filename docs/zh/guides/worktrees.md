@@ -6,19 +6,19 @@ Git worktree（Git 工作树，指同一个 Git 仓库额外检出的独立工�
 
 在本地 Git 仓库中运行 `/worktree`，可以查看、创建、切换和删除当前仓库的工作树。如果当前会话已经开始对话，新建工作树时可以直接将当前会话搬过去继续推进，也可以开启全新会话；原工作树中未提交的文件改动仍保留在原处。
 
-## 在 CLI 中用 `kimi -w` 启动
+## 在 CLI 中用 `tea-code -w` 启动
 
-在本地 Git 仓库中运行 `kimi -w`（或 `kimi --worktree`），Kimi Code CLI 会在 `$KIMI_CODE_HOME/worktrees/` 下新建一个独立工作树并直接进入工作。工作树存放在 Kimi 数据目录下，不会在项目仓库里留下未跟踪目录，无需修改 `.gitignore`。
+在本地 Git 仓库中运行 `tea-code -w`（或 `tea-code --worktree`），Tea Code CLI 会在 `$TEA_CODE_HOME/worktrees/` 下新建一个独立工作树并直接进入工作。工作树存放在 Kimi 数据目录下，不会在项目仓库里留下未跟踪目录，无需修改 `.gitignore`。
 
 ```sh
 # 从当前 HEAD 创建，自动生成名称（如 1202-kimi）
-kimi -w
+tea-code -w
 
 # 指定名称
-kimi -w fix-auth
+tea-code -w fix-auth
 
 # 从指定分支、标签或提交创建
-kimi -w fix-auth --worktree-base main
+tea-code -w fix-auth --worktree-base main
 ```
 
 新工作树默认从 detached HEAD（分离头指针）检出，不占用现有分支，也不带入原目录未提交的改动。
@@ -26,7 +26,7 @@ kimi -w fix-auth --worktree-base main
 `-w` 同样支持非交互式 [print 模式](../reference/kimi-command.md#print-模式)：
 
 ```sh
-kimi -p "修复登录重试逻辑并运行测试" -w fix-auth
+tea-code -p "修复登录重试逻辑并运行测试" -w fix-auth
 ```
 
 print 模式结束后会保留工作树，并在终端输出其路径，方便后续查看或清理。

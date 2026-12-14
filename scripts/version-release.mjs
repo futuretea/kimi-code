@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 
 const branch = process.env.GITHUB_REF_NAME;
-if (!branch?.startsWith('release/')) throw new Error('Select a release/* branch');
+if (branch !== 'tea/moonshot-2100') throw new Error('Select the tea/moonshot-2100 release branch');
 const changesets = readdirSync('.changeset').filter((name) => name.endsWith('.md') && name !== 'README.md');
 const workspace = JSON.parse(execFileSync('pnpm', ['-r', 'list', '--depth', '-1', '--json'], { encoding: 'utf8' }));
 const before = workspace.map(({ path }) => {

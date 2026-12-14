@@ -1,6 +1,6 @@
 # Config overrides
 
-Kimi Code CLI has three places where runtime parameters can be influenced: the config file, command-line options, and environment variables. They are not a simple priority stack: the three serve different scenarios and have non-overlapping scopes:
+Tea Code CLI has three places where runtime parameters can be influenced: the config file, command-line options, and environment variables. They are not a simple priority stack: the three serve different scenarios and have non-overlapping scopes:
 
 - **Config file** stores long-term preferences (model, keys, loop control, etc.); takes effect on every startup
 - **Command-line options** make one-off changes for the current startup; discarded after exit
@@ -12,7 +12,7 @@ This distinction matters: many users run `export KIMI_API_KEY=xxx` in the shell 
 
 Environment variables fall into three categories by function and cannot be collapsed into a single linear priority order:
 
-1. **Locating the config file**: `KIMI_CODE_HOME` sets the data root directory, making the config file path `$KIMI_CODE_HOME/config.toml`. This step runs before all other resolution and is not a fallback for individual parameters.
+1. **Locating the config file**: `TEA_CODE_HOME` sets the data root directory, making the config file path `$TEA_CODE_HOME/config.toml`. This step runs before all other resolution and is not a fallback for individual parameters.
 2. **Environment switches**: A small set of variables like `KIMI_DISABLE_TELEMETRY` directly shut down the corresponding subsystem. Even if `config.toml` has `telemetry = true`, a truthy value for this variable disables telemetry. The semantics are "additionally disable", not "ordinary override".
 3. **Environment endpoints and diagnostics**: Variables like `KIMI_CODE_OAUTH_HOST`, `KIMI_CODE_BASE_URL`, and `KIMI_LOG_LEVEL` are read when the OAuth or logging subsystems initialize. For the full list, see [Environment variables](./env-vars.md).
 
@@ -21,7 +21,7 @@ Environment variables fall into three categories by function and cannot be colla
 For ordinary runtime parameters such as model alias, Plan mode, permission mode, and Skills directories, priority from highest to lowest is:
 
 1. **Command-line options** (`-m`, `--plan`, `--yolo`, etc.): apply only to the current startup
-2. **User config file** (`~/.kimi-code/config.toml`): stores long-term preferences
+2. **User config file** (`~/.tea-code/config.toml`): stores long-term preferences
 
 When an IT administrator deploys [organization-managed policy](./config-files.md#organization-managed-policy), values in the managed `config.toml` and constraints in `policy.toml` take precedence over both command-line options and the user config file.
 
@@ -31,7 +31,7 @@ A small number of environment variables explicitly override specific config file
 **Ordinary runtime parameters do not fall back to shell environment variables.** Provider `api_key` / `base_url` are read only from `config.toml` (including the `[providers.<name>.env]` sub-table) and do not fall back to `export`-ed shell variables. The only exceptions are the `KIMI_MODEL_*` family and a provider's `api_key_env` field, two explicit channels that *do* read credentials from the shell; see [Define a model from environment variables](./env-vars.md#define-a-model-from-environment-variables-kimi_model_) and [Provider credentials](#provider-credentials).
 :::
 
-The CLI currently reads a single user-level config file and has no project-level config file mechanism. To isolate config between different projects, point `KIMI_CODE_HOME` at different data directories; see [Common scenarios](#common-scenarios) below.
+The CLI currently reads a single user-level config file and has no project-level config file mechanism. To isolate config between different projects, point `TEA_CODE_HOME` at different data directories; see [Common scenarios](#common-scenarios) below.
 
 ## Provider credentials
 
@@ -48,7 +48,7 @@ For a single provider, credentials are resolved in this order:
 
 `api_key_env` is the one deliberate exception to "no shell environment variables for credentials". Its value is re-read from the process's own environment on every request, so it is never cached beyond the process lifetime and no secret lands in `config.toml`.
 
-A running process only sees the environment it started with. Rotate the variable by restarting the `kimi` / TUI or kap-server process; a fresh `export` in the parent shell only affects newly spawned processes.
+A running process only sees the environment it started with. Rotate the variable by restarting the `tea-code` / TUI or kap-server process; a fresh `export` in the parent shell only affects newly spawned processes.
 
 Declaring `api_key_env` while the variable is unset or empty fails fast with an error naming the provider and the variable. This check happens at session readiness in print mode and kap-server session creation, and again at request time. It is never silently ignored, and no other credential source is used as a fallback.
 
@@ -90,7 +90,7 @@ Mutual exclusion rules (startup fails if violated):
 **Isolated test environment**: use a separate data directory to avoid polluting the main config and sessions:
 
 ```sh
-KIMI_CODE_HOME="$PWD/.kimi-sandbox" kimi
+TEA_CODE_HOME="$PWD/.kimi-sandbox" tea-code
 ```
 
 **One-off test key**: since provider credentials are read only from the config file, write a test key into the `env` sub-table:
@@ -103,16 +103,16 @@ KIMI_API_KEY = "sk-test"
 **Skip approval for batch tasks**:
 
 ```sh
-kimi --yolo -p "Batch rename the following files..."
+tea-code --yolo -p "Batch rename the following files..."
 ```
 
 **Enter Plan mode temporarily** (to make it permanent, set `default_plan_mode = true` in the config file):
 
 ```sh
-kimi --plan
+tea-code --plan
 ```
 
 ## Next steps
 
 - [Configuration files](./config-files.md) — complete reference for all configurable fields
-- [Environment variables](./env-vars.md) — full list and description of `KIMI_CODE_HOME` and related variables
+- [Environment variables](./env-vars.md) — full list and description of `TEA_CODE_HOME` and related variables

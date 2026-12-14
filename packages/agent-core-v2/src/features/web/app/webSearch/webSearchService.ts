@@ -1,5 +1,6 @@
 import {
   apiKeyEnvMissingMessage,
+  isManagedKimiCodeBaseUrl,
   KIMI_CODE_PROVIDER_NAME,
   kimiCodeBaseUrl,
   type BearerTokenProvider,
@@ -8,6 +9,7 @@ import { Error2 } from '#/_base/errors/errors';
 import { IOAuthService } from '#/features/auth/auth';
 import { IAgentIdentity } from '#/app/agentIdentity/agentIdentity';
 import { IBootstrapService } from '#/app/bootstrap/bootstrap';
+import { IHostRequestHeaders } from '#/features/providerCatalog/catalog/model/host-request-headers';
 import { IConfigService } from '#/app/config/config';
 import { CONFIG_INVALID_ERROR_CODE } from '#/features/providerCatalog/catalog/errors';
 import { type ModelRecord } from '#/features/providerCatalog/catalog/model/model';
@@ -34,6 +36,7 @@ export class WebSearchProviderService implements IWebSearchProviderService {
     @IBootstrapService private readonly bootstrap: IBootstrapService,
     @IConfigService private readonly config: IConfigService,
     @IAgentIdentity private readonly identity: IAgentIdentity,
+    @IHostRequestHeaders private readonly hostHeaders?: IHostRequestHeaders,
   ) {}
 
   getWebSearchProvider(modelAlias?: string): WebSearchProvider | undefined {
@@ -90,7 +93,12 @@ export class WebSearchProviderService implements IWebSearchProviderService {
       baseUrl: searchUrl,
       tokenProvider: this.providerTokenProvider(providerName, auth),
       apiKey: auth.apiKey,
-      defaultHeaders: { ...this.identity.current().requestHeaders },
+      defaultHeaders: {
+        ...(this.hostHeaders?.restrictToManagedBaseUrl &&
+        isManagedKimiCodeBaseUrl(searchUrl.replace(/\/search\/?$/, ''))
+          ? this.hostHeaders.headers
+          : this.identity.current().requestHeaders),
+      },
       customHeaders: provider.customHeaders,
     });
   }
@@ -146,7 +154,12 @@ export class WebSearchProviderService implements IWebSearchProviderService {
       baseUrl: search.baseUrl,
       tokenProvider,
       apiKey: nonEmptyString(search.apiKey),
-      defaultHeaders: { ...this.identity.current().requestHeaders },
+      defaultHeaders: {
+        ...(this.hostHeaders?.restrictToManagedBaseUrl &&
+        isManagedKimiCodeBaseUrl(search.baseUrl.replace(/\/search\/?$/, ''))
+          ? this.hostHeaders.headers
+          : this.identity.current().requestHeaders),
+      },
       customHeaders: search.customHeaders,
     });
   }
@@ -159,7 +172,12 @@ export class WebSearchProviderService implements IWebSearchProviderService {
     return new MoonshotWebSearchProvider({
       baseUrl,
       tokenProvider,
-      defaultHeaders: { ...this.bootstrap.args.requestHeaders },
+      defaultHeaders: {
+        ...(this.hostHeaders?.restrictToManagedBaseUrl &&
+        isManagedKimiCodeBaseUrl(provider.baseUrl ?? kimiCodeBaseUrl())
+          ? this.hostHeaders.headers
+          : this.bootstrap.args.requestHeaders),
+      },
       customHeaders: provider.customHeaders,
     });
   }

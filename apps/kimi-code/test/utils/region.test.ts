@@ -15,7 +15,7 @@ let home: string;
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'kimi-region-test-'));
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('TEA_CODE_HOME', home);
   vi.stubEnv('KIMI_CODE_OAUTH_HOST', undefined);
   vi.stubEnv('KIMI_OAUTH_HOST', undefined);
   vi.stubEnv('KIMI_CODE_REGION_MARKER', undefined);

@@ -1,0 +1,115 @@
+# Tea Code re-brand entropy & boundary gate (tea-guard >= 0.6.0).
+# Upstream code is untouched by default, so built-in size/cycle/style presets are disabled
+# to keep zero false positives on upstream files while strictly enforcing fork boundaries.
+version: 1
+extends_defaults: false
+
+exclude:
+  - "apps/desktop/**"
+  - "packages/app-*/**"
+  - "apps/vscode/**"
+  - ".project/**"
+  - ".tmp/**"
+  - "enhancements/**"
+
+graph:
+  forbid_imports:
+    - name: no-resolve-kimi-home
+      from: ["apps/kimi-code/src/**", "apps/vis/server/src/**"]
+      to: ["@moonshot-ai/kimi-code-sdk", "@moonshot-ai/kimi-code-sdk/lite", "@moonshot-ai/agent-core-v2"]
+      symbols: ["resolveKimiHome"]
+
+pattern:
+  rules:
+    - id: no-resolve-kimi-home-subpath
+      paths: ["apps/kimi-code/src/**", "apps/vis/server/src/**"]
+      regex: "\\bresolveKimiHome\\b"
+      message: "Do not import or call resolveKimiHome (including subpath imports) in Tea apps; use getDataDir() / resolveKimiCodeHome()"
+
+    - id: no-raw-kimi-home-env
+      paths: ["apps/kimi-code/src/**/*.ts", "apps/vis/server/src/**/*.ts"]
+      language: typescript
+      query: |
+        ((string) @s (#match? @s "^['\"]KIMI_CODE_HOME['\"]$"))
+        ((template_string) @t (#match? @t "^`KIMI_CODE_HOME`$"))
+        ((member_expression property: (property_identifier) @p) (#eq? @p "KIMI_CODE_HOME"))
+      message: "Do not read KIMI_CODE_HOME directly in Tea apps; use getDataDir() (apps/kimi-code/src/utils/data-dir.ts) or resolveKimiCodeHome() (apps/vis/server/src/config.ts)"
+
+    - id: no-raw-kimi-dotdir
+      paths: ["apps/kimi-code/src/**/*.ts", "apps/vis/server/src/**/*.ts"]
+      language: typescript
+      query: |
+        ((string) @s (#match? @s "['\"~/]\\.kimi-code(/|['\"\\s]|$)"))
+        ((template_string) @t (#match? @t "[`~/}]\\.kimi-code(/|[`\\s]|$)"))
+      message: "Do not hardcode .kimi-code in Tea apps; use getDataDir() / KIMI_CODE_DATA_DIR_NAME"
+
+    - id: no-upstream-pkg-name-in-app
+      paths: ["apps/kimi-code/src/constant/app.ts", "apps/kimi-code/package.json"]
+      regex: "['\"]@moonshot-ai/kimi-code['\"]"
+      message: "Tea Code package identity must be @futuretea/tea-code, not @moonshot-ai/kimi-code"
+
+    - id: no-cdn-update-source
+      paths: ["apps/kimi-code/src/cli/update/**"]
+      regex: "source:\\s*['\"]cdn['\"]|z\\.literal\\(['\"]cdn['\"]\\)"
+      message: "Tea Code self-update must use 'npm-registry', not upstream 'cdn'"
+
+    - id: no-upstream-release-jobs
+      paths: [".github/workflows/release.yml"]
+      regex: "desktop-build\\.yml|desktop-release|publish-desktop-assets|vscode-publish\\.yml|deploy-docs|publish-native-assets|native-artifacts|compress-native|_native-build\\.yml|refs/heads/release/|github\\.repository_owner == 'MoonshotAI'"
+      message: "Tea Code release.yml must stay npm-only on tea/moonshot-<N> (no desktop, vscode-publish, native-assets/artifacts, deploy-docs, MoonshotAI owner, or release/* trigger)"
+
+    - id: no-upstream-version-mapping
+      paths: ["apps/kimi-code/src/**", "packages/**/src/**"]
+      regex: "\\b(UPSTREAM_VERSION|getUpstreamVersion)\\b"
+      message: "Do not reintroduce UPSTREAM_VERSION / getUpstreamVersion; Tea Code version equals upstream tag version"
+
+docs:
+  paths:
+    - "CONTRACT.md"
+    - "REVIEW.md"
+    - "RE-BRAND-PROMPT.md"
+  ignore_patterns:
+    - "^tea/moonshot-.*"
+    - "^changeset-release/.*"
+    - "^refs/heads/.*"
+    - "^@futuretea/.*"
+    - "^@moonshot-ai/.*"
+    - "^graph/.*"
+    - "^pattern/.*"
+    - "^co-change/.*"
+    - "^~/.*"
+    - "^web-dist/.*"
+    - ".*\\*.*"
+    - ".*<.*>.*"
+
+co_change:
+  - id: cutline-sync
+    when:
+      - ".changeset/config.json"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release.yml"
+      - "scripts/release-trigger.mjs"
+      - "scripts/release-trigger.test.mjs"
+      - "scripts/version-release.mjs"
+      - "scripts/release.mjs"
+      - "scripts/release.test.mjs"
+      - "apps/kimi-code/package.json"
+      - "README.md"
+      - "README.zh-CN.md"
+      - "apps/kimi-code/README.md"
+    when_matching: "tea/moonshot-"
+    require:
+      - ".changeset/config.json"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release.yml"
+      - "scripts/release-trigger.mjs"
+      - "scripts/release-trigger.test.mjs"
+      - "scripts/version-release.mjs"
+      - "scripts/release.mjs"
+      - "scripts/release.test.mjs"
+      - "apps/kimi-code/package.json"
+      - "README.md"
+      - "README.zh-CN.md"
+      - "apps/kimi-code/README.md"
+    require_all: true
+    message: "Cut-line branch literal tea/moonshot-<N> changed; update all 12 cut-line files atomically"

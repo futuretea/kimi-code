@@ -290,7 +290,16 @@ export class ProgramWorkdirs {
   ): ProgramView {
     const state = own(new ProjectStateService(this.dependencies.appState));
     const git = new ProjectGitService(dirs, input.git);
-    const fs = new ProjectFsService(input.context, dirs, input.hostFs, this.environments, this.dependencies.telemetry, git, input.environmentId);
+    const fs = new ProjectFsService(
+      input.context,
+      dirs,
+      input.hostFs,
+      this.environments,
+      this.dependencies.telemetry,
+      git,
+      input.environmentId,
+      this.dependencies.bootstrap.args.forwardTeaCodeHome ? this.dependencies.bootstrap.homeDir : undefined,
+    );
     const instructions = own(new ProjectInstructionsService(dirs, input.hostFs, input.instructionsHost, this.dependencies.bootstrap, this.dependencies.log, state, input.personalFs, input.watch));
     const agentProfiles: IProjectAgentProfileLoader = input.projectAgentProfiles
       ? own(new ProjectAgentProfileLoaderService(input.context, input.hostFs, dirs, this.dependencies.log, input.userAgentProfiles, agentProfileRegistryInContext(this.dependencies.agentProfiles, input.contextKey), input.watch))

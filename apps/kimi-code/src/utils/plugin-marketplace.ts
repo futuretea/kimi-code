@@ -3,7 +3,6 @@ import {
   parsePluginMarketplace,
   PluginAvailabilityStore,
   readPluginMarketplace,
-  resolveKimiHome,
   withLatestVersions,
   type PluginMarketplace,
   type PluginMarketplaceEntry,
@@ -18,6 +17,7 @@ import {
   kimiCodePluginMarketplaceUrl,
   MARKETPLACE_VERSION_LOOKUP_TIMEOUT_MS,
 } from '#/constant/app';
+import { getDataDir } from '#/utils/data-dir';
 import { currentKimiManagedRuntimeAuth } from '#/utils/region';
 
 export {
@@ -77,7 +77,7 @@ export async function loadPluginMarketplace(
     },
   });
   const marketplace = parsePluginMarketplace(read.raw, read.location);
-  const availability = new PluginAvailabilityStore(options.kimiHomeDir ?? resolveKimiHome());
+  const availability = new PluginAvailabilityStore(options.kimiHomeDir ?? getDataDir());
   await availability.refresh();
   const changed = await availability.update(marketplace);
   await options.reconcileAvailability?.(changed);
@@ -132,7 +132,7 @@ function nonEmptyString(value: unknown): string | undefined {
 
 async function defaultManagedAccessToken(): Promise<string> {
   const auth = currentKimiManagedRuntimeAuth();
-  return new KimiOAuthToolkit({ homeDir: resolveKimiHome() })
+  return new KimiOAuthToolkit({ homeDir: getDataDir() })
     .tokenProvider(KIMI_CODE_PROVIDER_NAME, auth.oauthRef)
     .getAccessToken();
 }

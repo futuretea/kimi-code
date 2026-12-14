@@ -30,6 +30,7 @@ export interface HostArgs {
   readonly surface?: ExperimentalSurface;
   readonly experimentalProfile?: ExperimentalProfile;
   readonly clientKind?: ClientKind;
+  readonly forwardTeaCodeHome?: boolean;
 }
 
 export interface HostArgsInput {
@@ -43,6 +44,7 @@ export interface HostArgsInput {
   readonly surface?: ExperimentalSurface;
   readonly experimentalProfile?: ExperimentalProfile;
   readonly clientKind?: ClientKind;
+  readonly forwardTeaCodeHome?: boolean;
 }
 
 export function resolveExperimentalSurface(
@@ -85,6 +87,7 @@ export function resolveHostArgs(
       input?.experimentalProfile,
     ),
     clientKind: input?.clientKind,
+    forwardTeaCodeHome: input?.forwardTeaCodeHome,
   };
 }
 

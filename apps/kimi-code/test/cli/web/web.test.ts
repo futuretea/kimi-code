@@ -448,7 +448,7 @@ describe('`kimi web` opens the browser', () => {
   it('requests foreground shutdown when the relay takes the device offline', async () => {
     const { handleWebCommand } = await import('#/cli/sub/web/run');
     const home = mkdtempSync(join(tmpdir(), 'kimi-web-rc-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const { stdout, stderr, readStdout } = makeIo();
     const requestShutdown = vi.fn();
     const runner: ForegroundRunner = async (_options, hooks) => {
@@ -499,7 +499,7 @@ describe('`kimi web` opens the browser', () => {
   it('does not request shutdown when the tunnel closes locally', async () => {
     const { handleWebCommand } = await import('#/cli/sub/web/run');
     const home = mkdtempSync(join(tmpdir(), 'kimi-web-rc-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('TEA_CODE_HOME', home);
     const { stdout, stderr } = makeIo();
     const requestShutdown = vi.fn();
     const runner: ForegroundRunner = async (_options, hooks) => {
@@ -1264,7 +1264,7 @@ describe('`kimi web rotate-token`', () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'kimi-rotate-'));
-    vi.stubEnv('KIMI_CODE_HOME', dir);
+    vi.stubEnv('TEA_CODE_HOME', dir);
     vi.resetModules();
   });
 

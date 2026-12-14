@@ -3,9 +3,8 @@ import { appendFile, mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 import { readKimiDeviceId } from '@moonshot-ai/kimi-code-oauth';
-import { resolveKimiHome } from '@moonshot-ai/kimi-code-sdk/lite';
 
-import { getUpdateRolloutLogFile } from '#/utils/paths';
+import { getDataDir, getUpdateRolloutLogFile } from '#/utils/paths';
 
 import { decideUpdate } from './select';
 import type { RolloutBatch, UpdateFeed, UpdateManifest, UpdatePlan } from './types';
@@ -122,7 +121,7 @@ export async function appendRolloutDecisionLog(
 }
 
 export function resolveUpdateDeviceId(): string {
-  return readKimiDeviceId(resolveKimiHome()) ?? randomUUID();
+  return readKimiDeviceId(getDataDir()) ?? randomUUID();
 }
 
 export function isRolloutBypassedByExperimentalEnv(

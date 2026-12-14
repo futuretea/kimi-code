@@ -55,9 +55,9 @@ test('kimi -p frames text replies and keeps thinking, tools and the resume hint 
 
   expect(exit.code, cli.stderrTail()).toBe(0);
   expect(cli.stdoutTail()).toBe('• First line\n  second line\n\n• Final answer\n\n');
-  expect(cli.stderrTail()).toMatch(/^kimi version \S+\n/);
+  expect(cli.stderrTail()).toMatch(/^tea-code version \S+\n/);
   expect(cli.stderrTail()).toContain('private reasoning');
-  expect(cli.stderrTail()).toMatch(/To resume this session: kimi -r \S+/);
+  expect(cli.stderrTail()).toMatch(/To resume this session: tea-code -r \S+/);
   expect(model.requests('main')).toHaveLength(2);
   expect(model.requests('main')[1]!.texts('tool').join('\n')).toContain('tool-output');
 });
@@ -91,7 +91,7 @@ test('kimi -p emits ordered JSON records for retries, assistant tool calls, resu
     { role: 'assistant', content: 'Recovered answer' },
     { role: 'meta', type: 'session.resume_hint', session_id: expect.any(String) },
   ]);
-  expect(output.at(-1)).toMatchObject({ command: `kimi -r ${String(output.at(-1)!['session_id'])}` });
+  expect(output.at(-1)).toMatchObject({ command: `tea-code -r ${String(output.at(-1)!['session_id'])}` });
   expect(cli.stdoutTail()).not.toContain('private reasoning');
   expect(cli.stderrTail()).not.toContain('To resume this session:');
   expect(model.requests('main')).toHaveLength(3);

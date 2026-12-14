@@ -16,7 +16,7 @@ let home: string;
 beforeEach(() => {
   home = join(tmpdir(), `kimi-themes-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   mkdirSync(join(home, 'themes'), { recursive: true });
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('TEA_CODE_HOME', home);
 });
 
 afterEach(() => {

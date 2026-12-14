@@ -410,7 +410,7 @@ async function writeTuiConfig(text: string): Promise<void> {
   const dir = join(tmpdir(), `kimi-tui-reload-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   tempDirs.push(dir);
   await mkdir(dir, { recursive: true });
-  vi.stubEnv('KIMI_CODE_HOME', dir);
+  vi.stubEnv('TEA_CODE_HOME', dir);
   await writeFile(join(dir, 'tui.toml'), text, 'utf-8');
 }
 

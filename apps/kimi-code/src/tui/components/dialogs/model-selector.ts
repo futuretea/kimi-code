@@ -10,7 +10,7 @@ import {
   type TuiMouseEventResult,
 } from '@moonshot-ai/pi-tui';
 
-import { DEFAULT_OAUTH_PROVIDER_NAME, PRODUCT_NAME } from '#/constant/app';
+import { DEFAULT_OAUTH_PROVIDER_NAME } from '#/constant/app';
 import {
   DockSection,
   finishDialogLines,
@@ -56,7 +56,7 @@ export type ProviderNames = Readonly<Record<string, { readonly displayName?: str
 export function providerDisplayName(provider: string, providers?: ProviderNames): string {
   const displayName = providers?.[provider]?.displayName;
   if (displayName !== undefined && displayName !== '') return displayName;
-  if (provider === DEFAULT_OAUTH_PROVIDER_NAME) return PRODUCT_NAME;
+  if (provider === DEFAULT_OAUTH_PROVIDER_NAME) return 'Kimi Code';
   if (provider.startsWith('managed:')) return provider.slice('managed:'.length);
   return provider;
 }

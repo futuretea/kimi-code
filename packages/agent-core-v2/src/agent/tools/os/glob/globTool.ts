@@ -18,6 +18,7 @@ import { ISessionSkillCatalog } from '#/features/skill/session/skillCatalog';
 import { ISessionWorkspaceContext } from '#/session/workspaceContext/workspaceContext';
 import { ITelemetryService } from '#/app/telemetry/telemetry';
 import { IOAuthService } from '#/features/auth/auth';
+import { IBootstrapService } from '#/app/bootstrap/bootstrap';
 import {
   DEFAULT_TOOL_RESULT_MAX_RETAINED_CHARS,
   ToolAccesses,
@@ -70,6 +71,7 @@ export class GlobTool implements IGlobTool {
     @ITelemetryService private readonly telemetry: ITelemetryService,
     @ISessionSkillCatalog private readonly skillCatalog?: ISessionSkillCatalog,
     @IOAuthService private readonly auth?: IOAuthService,
+    @IBootstrapService private readonly bootstrap?: IBootstrapService,
   ) {}
 
   get description(): string {
@@ -181,10 +183,12 @@ export class GlobTool implements IGlobTool {
       return { isError: true, output: 'Glob aborted' };
     }
 
+    const shareDir = this.bootstrap?.args.forwardTeaCodeHome ? this.bootstrap.homeDir : undefined;
     let rgPath: string;
     try {
       const resolution = await ensureRgPath(createRgProbe(processService, globSearchCwd(workspace.workspaceDir, env.pathClass)), {
         signal,
+        shareDir,
         allowCachedFallback: true,
         environment,
         resolveRegion: () => this.auth?.getRegion(),
@@ -201,7 +205,7 @@ export class GlobTool implements IGlobTool {
         return { isError: true, output: 'Glob aborted' };
       }
       this.telemetry.track2('glob_tool_rg_fallback', { outcome: 'failed' });
-      return { isError: true, output: rgUnavailableMessage(error, environment) };
+      return { isError: true, output: rgUnavailableMessage(error, environment, shareDir) };
     }
 
     const searchCwd = globSearchCwd(searchRoot, env.pathClass);
@@ -209,7 +213,7 @@ export class GlobTool implements IGlobTool {
     try {
       run = await runRgOnce(processService, buildRgArgs(rgPath, args, false, searchRoot, searchCwd), signal, { cwd: searchCwd });
     } catch (error) {
-      return { isError: true, output: formatSpawnError(error, environment) };
+      return { isError: true, output: formatSpawnError(error, environment, shareDir) };
     }
     if (run.kind === 'aborted') {
       return { isError: true, output: 'Glob aborted' };
@@ -219,7 +223,7 @@ export class GlobTool implements IGlobTool {
       try {
         run = await runRgOnce(processService, buildRgArgs(rgPath, args, true, searchRoot, searchCwd), signal, { cwd: searchCwd });
       } catch (error) {
-        return { isError: true, output: formatSpawnError(error, environment) };
+        return { isError: true, output: formatSpawnError(error, environment, shareDir) };
       }
       if (run.kind === 'aborted') {
         return { isError: true, output: 'Glob aborted' };
@@ -425,9 +429,9 @@ function formatGlobWarning(stderr: string): string {
     : 'Glob completed with warnings; some directories could not be read.';
 }
 
-function formatSpawnError(error: unknown, environment: Environment): string {
+function formatSpawnError(error: unknown, environment: Environment, shareDir?: string): string {
   return isHostFsNotFound(error)
-    ? rgUnavailableMessage(error, environment)
+    ? rgUnavailableMessage(error, environment, shareDir)
     : error instanceof Error
       ? error.message
       : String(error);

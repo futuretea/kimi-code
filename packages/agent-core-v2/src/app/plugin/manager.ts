@@ -48,6 +48,7 @@ import {
 
 export interface PluginManagerOptions {
   readonly kimiHomeDir: string;
+  readonly forwardTeaCodeHome?: boolean;
   readonly client?: 'desktop' | 'cli';
   readonly platform?: NodeJS.Platform;
   readonly availability?: PluginAvailabilityStore;
@@ -98,6 +99,7 @@ const INSPECTION_CACHE_LIMIT = 20;
 
 export class PluginManager {
   private readonly kimiHomeDir: string;
+  private readonly forwardTeaCodeHome: boolean;
   private readonly client: 'desktop' | 'cli';
   private readonly platform: NodeJS.Platform;
   private readonly availability: PluginAvailabilityStore;
@@ -112,6 +114,7 @@ export class PluginManager {
 
   constructor(options: PluginManagerOptions) {
     this.kimiHomeDir = options.kimiHomeDir;
+    this.forwardTeaCodeHome = options.forwardTeaCodeHome === true;
     this.client = options.client ?? 'cli';
     this.platform = options.platform ?? process.platform;
     this.availability = options.availability ?? new PluginAvailabilityStore(options.kimiHomeDir);
@@ -555,13 +558,15 @@ export class PluginManager {
       if ((record.managed === true) !== managed) continue;
       if (!record.enabled || record.state !== 'ok' || record.manifest === undefined) continue;
       for (const hook of record.manifest.hooks ?? []) {
+        const env: Record<string, string> = {
+          KIMI_CODE_HOME: this.kimiHomeDir,
+          KIMI_PLUGIN_ROOT: record.root,
+        };
+        if (this.forwardTeaCodeHome) env['TEA_CODE_HOME'] = this.kimiHomeDir;
         out.push({
           ...hook,
           cwd: record.root,
-          env: {
-            KIMI_CODE_HOME: this.kimiHomeDir,
-            KIMI_PLUGIN_ROOT: record.root,
-          },
+          env,
         });
       }
     }
@@ -659,6 +664,7 @@ export class PluginManager {
           withMcpServerEnabled(config, true),
           record.root,
           this.kimiHomeDir,
+          this.forwardTeaCodeHome,
         );
       }
     }
@@ -679,6 +685,7 @@ export class PluginManager {
           withMcpServerEnabled(config, enabled),
           record.root,
           this.kimiHomeDir,
+          this.forwardTeaCodeHome,
         );
         out.push({
           name: pluginMcpRuntimeName(record.id, name),
@@ -1228,14 +1235,16 @@ function withPluginMcpRuntime(
   config: McpServerConfig,
   pluginRoot: string,
   kimiHomeDir: string,
+  forwardTeaCodeHome: boolean,
 ): McpServerConfig {
   if (config.transport === 'http' || config.transport === 'sse') return config;
 
-  const env = {
+  const env: Record<string, string> = {
     ...config.env,
     KIMI_CODE_HOME: kimiHomeDir,
     KIMI_PLUGIN_ROOT: pluginRoot,
   };
+  if (forwardTeaCodeHome) env['TEA_CODE_HOME'] = kimiHomeDir;
 
   if (config.command === 'node' && isElectron()) {
     return {

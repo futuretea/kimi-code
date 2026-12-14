@@ -170,6 +170,7 @@ export class ProjectFsService implements IProjectFsService {
     @ITelemetryService private readonly telemetry: ITelemetryService,
     @IProjectGitService private readonly git: IProjectGitService,
     private readonly environmentId = 'local',
+    private readonly shareDir?: string,
   ) {
     this.workspaceId = project.workspaceId;
     this.path = resolver.inspect({ environmentId }).path ?? POSIX_ENVIRONMENT_PATH;
@@ -1545,7 +1546,7 @@ export class ProjectFsService implements IProjectFsService {
     try {
       this.fdResolution = await ensureFdPath({
         exec: (args) => runCommand(lease.environment.process!, args, { cwd: this.workDir, signal }),
-      }, { environment: lease.environment, signal });
+      }, { environment: lease.environment, signal, shareDir: this.shareDir });
       return this.fdResolution;
     } catch (error) {
       if (signal.aborted) throw error;
@@ -1566,7 +1567,7 @@ export class ProjectFsService implements IProjectFsService {
       try {
         return await ensureFdPath({
           exec: (args) => runCommand(lease.environment.process!, args, { cwd: this.workDir }),
-        }, { environment: lease.environment, allowDownload: true });
+        }, { environment: lease.environment, allowDownload: true, shareDir: this.shareDir });
       } finally {
         lease.dispose();
       }
@@ -1655,6 +1656,7 @@ export class ProjectFsService implements IProjectFsService {
     };
     try {
       this.rgResolution = await ensureRgPath(probe, {
+        shareDir: this.shareDir,
         allowCachedFallback: true,
         environment: lease.environment,
       });

@@ -2,12 +2,13 @@ import { ErrorCodes, type ClientKind, type HostUiCapability } from '@moonshot-ai
 
 import { currentKimiManagedRuntimeAuth, currentKimiProfile } from '#/utils/region';
 
-export const PRODUCT_NAME = 'Kimi Code';
-export const CLI_COMMAND_NAME = 'kimi';
+export const PRODUCT_NAME = 'Tea Code';
+export const CLI_COMMAND_NAME = 'tea-code';
 export const PROCESS_NAME = 'kimi-code';
 
 export const CLI_USER_AGENT_PRODUCT = 'kimi-code-cli';
 export const CLI_MSH_PLATFORM = 'kimi_code_cli';
+export const ACP_NETWORK_PRODUCT = 'Kimi Code CLI';
 export const CLI_CLIENT_KIND = 'cli' satisfies ClientKind;
 export const CLI_UI_MODE = 'shell';
 export const TUI_HOST_UI_CAPABILITIES: readonly HostUiCapability[] = ['update_panel'];
@@ -22,10 +23,9 @@ export const HEADLESS_FORCE_EXIT_GRACE_MS = 2000;
 
 export const HEADLESS_STDIO_DRAIN_TIMEOUT_MS = 10000;
 
-export const NPM_PACKAGE_NAME = '@moonshot-ai/kimi-code';
+export const NPM_PACKAGE_NAME = '@futuretea/tea-code';
 
-export const KIMI_CODE_HOME_ENV = 'KIMI_CODE_HOME';
-export const KIMI_CODE_DATA_DIR_NAME = '.kimi-code';
+export { KIMI_CODE_HOME_ENV, KIMI_CODE_DATA_DIR_NAME } from '#/utils/data-dir';
 export const KIMI_CODE_CACHE_DIR_NAME = 'cache';
 export const KIMI_CODE_UPDATE_DIR_NAME = 'updates';
 export const KIMI_CODE_BIN_DIR_NAME = 'bin';

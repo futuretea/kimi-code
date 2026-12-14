@@ -347,7 +347,7 @@ function checkFailure(error: unknown): string {
   const lines = [`error: ${messageOf(error)}`];
   if (isKimiError(error) && error.code === ErrorCodes.WORKTREE_ALREADY_EXISTS) {
     lines.push(
-      'To resume its last session, use kimi -r. To start a new session in it, use /worktree.',
+      'To resume its last session, use tea-code -r. To start a new session in it, use /worktree.',
     );
   }
   return lines.join('\n');

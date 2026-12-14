@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setImmediate'] });
   home = mkdtempSync(join(tmpdir(), 'kimi-tui-mode-prompt-'));
   stateFile = join(home, 'tui-mode-prompt.json');
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('TEA_CODE_HOME', home);
   vi.stubEnv('KIMI_CODE_TUI_FULL_SCREEN', '');
   vi.stubEnv('TERM', 'xterm-256color');
   vi.stubEnv('TERMUX_VERSION', '');

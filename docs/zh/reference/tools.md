@@ -1,6 +1,6 @@
 # 内置工具
 
-内置工具是 Kimi Code CLI 随核心引擎提供的工具集，无需安装 MCP server 即可使用。Agent 在每次对话中会根据任务需要自动选择并调用这些工具；用户可以通过权限审批界面查看每次工具调用的细节。
+内置工具是 Tea Code CLI 随核心引擎提供的工具集，无需安装 MCP server 即可使用。Agent 在每次对话中会根据任务需要自动选择并调用这些工具；用户可以通过权限审批界面查看每次工具调用的细节。
 
 与 MCP 工具相比，内置工具由运行时直接管理，生命周期与会话绑定，无需外部进程。两者都遵循统一的审批机制：**只读类工具**（如 `Read`、`Grep`、`Glob`）默认自动放行，**写入与执行类工具**（如 `Write`、`Edit`、`Bash`）默认需要用户审批。"Ask When Needed" 模式下普通工具调用的审批会被跳过，但 Plan 模式下的退出审批不受影响。
 
@@ -46,11 +46,11 @@
 - `command`（必填）：要执行的 Shell 命令
 - `cwd`：工作目录
 - `timeout`：超时时间（毫秒）；前台默认 60 秒、最长 5 分钟
-- `run_in_background`：是否以后台任务运行；后台默认 10 分钟超时（print 模式 `kimi -p` 下默认无超时）
+- `run_in_background`：是否以后台任务运行；后台默认 10 分钟超时（print 模式 `tea-code -p` 下默认无超时）
 - `description`：后台任务描述，`run_in_background=true` 时必填
 - `disable_timeout`：后台任务是否取消超时限制
 
-前台模式会阻塞当前轮次，直到命令结束或超时；命令运行期间，TUI 会把 stdout 和 stderr 流式显示在正在运行的 `Bash` 工具卡片中。前台命令超时后默认不会被终止，而是转为后台任务继续运行（受 600 秒默认后台超时约束）；如需恢复超时即终止的行为，将 `[background]` 的 [`bash_auto_background_on_timeout`](../configuration/config-files.md#background) 设为 `false`。600 秒的默认后台超时可通过 [`bash_task_timeout_s`](../configuration/config-files.md#background) 配置（`0` = 无超时），且在 print 模式（`kimi -p`）下默认无超时。后台模式立即返回任务 ID，任务结束时自动通知 Agent。每次执行都会在子进程环境中注入当前会话的 `KIMI_CODE_SESSION_ID` 与所属工作区的 `KIMI_CODE_WORKSPACE_ID`。stdin 始终被关闭，交互式命令会立即收到 EOF。任务被停止或后台超时时采用两阶段终止策略（SIGTERM → 5 秒宽限期 → SIGKILL），确保进程可靠结束。Windows 平台默认使用 Git Bash。
+前台模式会阻塞当前轮次，直到命令结束或超时；命令运行期间，TUI 会把 stdout 和 stderr 流式显示在正在运行的 `Bash` 工具卡片中。前台命令超时后默认不会被终止，而是转为后台任务继续运行（受 600 秒默认后台超时约束）；如需恢复超时即终止的行为，将 `[background]` 的 [`bash_auto_background_on_timeout`](../configuration/config-files.md#background) 设为 `false`。600 秒的默认后台超时可通过 [`bash_task_timeout_s`](../configuration/config-files.md#background) 配置（`0` = 无超时），且在 print 模式（`tea-code -p`）下默认无超时。后台模式立即返回任务 ID，任务结束时自动通知 Agent。每次执行都会在子进程环境中注入当前会话的 `KIMI_CODE_SESSION_ID` 与所属工作区的 `KIMI_CODE_WORKSPACE_ID`。stdin 始终被关闭，交互式命令会立即收到 EOF。任务被停止或后台超时时采用两阶段终止策略（SIGTERM → 5 秒宽限期 → SIGKILL），确保进程可靠结束。Windows 平台默认使用 Git Bash。
 
 ## 网络类
 
@@ -108,7 +108,7 @@ Plan 模式是一种受约束的工作状态，只能由用户打开（`Shift-Ta
 
 未传入 `model` 时，subagent 绑定池的 `default_model`。未配置模型池时，subagent 一律继承调用方模型。
 
-Agent 任务默认 2 小时超时，可通过 `config.toml` 的 `[subagent] timeout_ms` 或 `KIMI_SUBAGENT_TIMEOUT_MS` 环境变量配置。设为 `0` 表示不限制时间。使用 `kimi -p` 启动的 print 模式默认不限制时间。
+Agent 任务默认 2 小时超时，可通过 `config.toml` 的 `[subagent] timeout_ms` 或 `KIMI_SUBAGENT_TIMEOUT_MS` 环境变量配置。设为 `0` 表示不限制时间。使用 `tea-code -p` 启动的 print 模式默认不限制时间。
 
 前台模式下，父 Agent 等待 subagent 完成再继续。后台模式立即返回任务 ID，完成时通过合成 User 消息自动回到 main agent。subagent 在完成前被停止、超时或失败时，父 Agent 仍会收到它在这次运行中已写出的文字，并标注为未完成。
 
@@ -128,7 +128,7 @@ Agent 任务默认 2 小时超时，可通过 `config.toml` 的 `[subagent] time
 
 不传 `resume_agent_ids` 时，本工具要求至少 2 个 item；传入时可以恢复 1 个或多个已有 subagent。本工具最多支持 128 个 subagent，会等待全部 subagent 完成并返回聚合报告。
 
-每个 subagent 默认 2 小时超时，可通过 `config.toml` 的 [`[swarm] timeout_ms`](../configuration/config-files.md#swarm) 或 `KIMI_CODE_SWARM_TIMEOUT_MS` 环境变量配置。设为 `0` 表示不限制时间。使用 `kimi -p` 启动的 print 模式默认不限制时间。超时的 subagent 会被中止，并在聚合报告中标记为失败。
+每个 subagent 默认 2 小时超时，可通过 `config.toml` 的 [`[swarm] timeout_ms`](../configuration/config-files.md#swarm) 或 `KIMI_CODE_SWARM_TIMEOUT_MS` 环境变量配置。设为 `0` 表示不限制时间。使用 `tea-code -p` 启动的 print 模式默认不限制时间。超时的 subagent 会被中止，并在聚合报告中标记为失败。
 
 在 TUI 中，前台 swarm 会在输入框上方显示实时 `Agent swarm` 进度面板。若一次模型响应调用 `AgentSwarm`，该调用必须是响应中的唯一工具调用。如需运行多个 swarm，应先调用一个并等待结果，再调用下一个；若单个模板可以覆盖这些工作，也可以合并为一个 swarm。
 
@@ -142,9 +142,9 @@ swarm mode 开启期间，`AgentSwarm` 会自动放行。权限规则只能按�
 
 在 TUI 中，更新按 Agent 分组显示在输入框上方的 `Updates` 面板里。按 `Ctrl-N`（全屏模式下也可以单击面板）浏览更新。面板在轮次结束后折叠，并在下一次 main agent 轮次开始时重置。
 
-在桌面端和 Web UI（`kimi web`）中，每条更新以进展行的形式出现在对话里，显示其标题，点击可展开阅读正文。
+在桌面端和 Web UI（`tea-code web`）中，每条更新以进展行的形式出现在对话里，显示其标题，点击可展开阅读正文。
 
-该功能在各端均为实验性功能且默认关闭，并按宿主档案分开保存开关状态（`kimi` 与 `kimi web` 共用 `[experimental.cli]`，桌面端使用 `[experimental.desktop]`），互不覆盖：在 TUI 或 `kimi web` 中，可在 `/lab` 或设置 > 实验室中打开 **NotifyUser tool** / **进展更新**、在 `config.toml` 中写入 `[experimental.cli] notify_user = true`，或设置 `KIMI_CODE_EXPERIMENTAL_NOTIFY_USER=1`；在桌面端中，可在设置 > 实验室中打开 **进展更新**，或在 `config.toml` 中写入 `[experimental.desktop] notify_user = true`。更改仅对之后新建的会话生效；关闭状态下创建的会话不会提供该工具，也不会包含相关提示词指导。
+该功能在各端均为实验性功能且默认关闭，并按宿主档案分开保存开关状态（`tea-code` 与 `tea-code web` 共用 `[experimental.cli]`，桌面端使用 `[experimental.desktop]`），互不覆盖：在 TUI 或 `tea-code web` 中，可在 `/lab` 或设置 > 实验室中打开 **NotifyUser tool** / **进展更新**、在 `config.toml` 中写入 `[experimental.cli] notify_user = true`，或设置 `KIMI_CODE_EXPERIMENTAL_NOTIFY_USER=1`；在桌面端中，可在设置 > 实验室中打开 **进展更新**，或在 `config.toml` 中写入 `[experimental.desktop] notify_user = true`。更改仅对之后新建的会话生效；关闭状态下创建的会话不会提供该工具，也不会包含相关提示词指导。
 
 已有会话的通知工具可用性和提示词保持不变，重新打开会话后也一样。关闭功能会隐藏进展展示；已有的 `NotifyUser` 调用仍正常结束，并返回更新未展示的说明。重新开启后，已具有该工具的会话恢复展示；如果会话是在关闭状态下创建的，需要新建会话才能使用进展更新。
 
@@ -173,7 +173,7 @@ swarm mode 开启期间，`AgentSwarm` 会自动放行。权限规则只能按�
 
 ## 定时任务
 
-定时任务工具允许 Agent 把一段 prompt 在未来某个时间重新注入到当前会话——既可以是一次性提醒，也可以是按 cron 周期触发的任务（定期巡检、每日报表、部署监控等）。计划绑定到会话，用 `kimi --session` 恢复会话后仍然有效，但不会带入全新的会话。单个会话最多保留 50 个生效中的定时任务。设置 `KIMI_DISABLE_CRON=1` 可整体禁用，详见[环境变量](../configuration/env-vars.md#运行时开关)。
+定时任务工具允许 Agent 把一段 prompt 在未来某个时间重新注入到当前会话——既可以是一次性提醒，也可以是按 cron 周期触发的任务（定期巡检、每日报表、部署监控等）。计划绑定到会话，用 `tea-code --session` 恢复会话后仍然有效，但不会带入全新的会话。单个会话最多保留 50 个生效中的定时任务。设置 `KIMI_DISABLE_CRON=1` 可整体禁用，详见[环境变量](../configuration/env-vars.md#运行时开关)。
 
 | 工具 | 默认审批 | 说明 |
 | --- | --- | --- |

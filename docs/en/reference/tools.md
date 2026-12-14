@@ -1,6 +1,6 @@
 # Built-in Tools
 
-Built-in tools are the tool set provided by Kimi Code CLI alongside its core engine — no MCP server installation required. The Agent automatically selects and calls these tools based on the task at hand during each conversation; users can inspect the details of each tool call through the approval interface.
+Built-in tools are the tool set provided by Tea Code CLI alongside its core engine — no MCP server installation required. The Agent automatically selects and calls these tools based on the task at hand during each conversation; users can inspect the details of each tool call through the approval interface.
 
 Compared to MCP tools, built-in tools are managed directly by the runtime, their lifecycle is bound to the session, and no external process is required. Both follow the same unified approval mechanism: **read-only tools** (such as `Read`, `Grep`, `Glob`) are automatically allowed by default, while **write and execution tools** (such as `Write`, `Edit`, `Bash`) require user approval by default. In Ask When Needed mode, approval for regular tool calls is skipped; Plan mode exit approval is not affected.
 
@@ -46,11 +46,11 @@ Use `offset` (default 0) and `head_limit` (default 100) to page through matching
 - `command` (required): the shell command to execute
 - `cwd`: working directory
 - `timeout`: timeout in milliseconds; foreground default is 60 seconds, maximum is 5 minutes
-- `run_in_background`: whether to run as a background task; background tasks default to a 10-minute timeout (no timeout by default in print mode `kimi -p`)
+- `run_in_background`: whether to run as a background task; background tasks default to a 10-minute timeout (no timeout by default in print mode `tea-code -p`)
 - `description`: background task description; required when `run_in_background=true`
 - `disable_timeout`: whether to remove the timeout limit for background tasks
 
-Foreground mode blocks the current turn until the command completes or times out, and the TUI streams stdout and stderr into the running `Bash` tool card while the command is still active. By default, a foreground command that hits its timeout is not killed — it keeps running as a background task (bounded by the 600s default background timeout); to restore kill-on-timeout, set [`bash_auto_background_on_timeout`](../configuration/config-files.md#background) to `false` under `[background]`. The 600s background default is configurable via [`bash_task_timeout_s`](../configuration/config-files.md#background) (`0` = no timeout) and defaults to no timeout in print mode (`kimi -p`). Background mode returns a task ID immediately and automatically notifies the Agent when the task finishes. Every execution exposes `KIMI_CODE_SESSION_ID` and `KIMI_CODE_WORKSPACE_ID` for the active session and workspace in the child process environment. stdin is always closed — interactive commands receive EOF immediately. A two-phase termination strategy (SIGTERM → 5-second grace period → SIGKILL) ensures reliable process cleanup when a task is stopped or hits its background timeout. On Windows, Git Bash is used by default.
+Foreground mode blocks the current turn until the command completes or times out, and the TUI streams stdout and stderr into the running `Bash` tool card while the command is still active. By default, a foreground command that hits its timeout is not killed — it keeps running as a background task (bounded by the 600s default background timeout); to restore kill-on-timeout, set [`bash_auto_background_on_timeout`](../configuration/config-files.md#background) to `false` under `[background]`. The 600s background default is configurable via [`bash_task_timeout_s`](../configuration/config-files.md#background) (`0` = no timeout) and defaults to no timeout in print mode (`tea-code -p`). Background mode returns a task ID immediately and automatically notifies the Agent when the task finishes. Every execution exposes `KIMI_CODE_SESSION_ID` and `KIMI_CODE_WORKSPACE_ID` for the active session and workspace in the child process environment. stdin is always closed — interactive commands receive EOF immediately. A two-phase termination strategy (SIGTERM → 5-second grace period → SIGKILL) ensures reliable process cleanup when a task is stopped or hits its background timeout. On Windows, Git Bash is used by default.
 
 ## Web Tools
 
@@ -108,7 +108,7 @@ Collaboration tools handle inter-Agent coordination, user interaction, and Skill
 
 Without `model`, the subagent binds the pool's `default_model`. Without a configured pool, subagents always inherit the caller's model.
 
-Agent tasks time out after 2 hours by default. Configure the limit with `[subagent] timeout_ms` in `config.toml` or the `KIMI_SUBAGENT_TIMEOUT_MS` environment variable. A value of `0` means no timeout. Print mode started with `kimi -p` defaults to no timeout.
+Agent tasks time out after 2 hours by default. Configure the limit with `[subagent] timeout_ms` in `config.toml` or the `KIMI_SUBAGENT_TIMEOUT_MS` environment variable. A value of `0` means no timeout. Print mode started with `tea-code -p` defaults to no timeout.
 
 In foreground mode, the parent Agent waits for the sub-Agent to complete before continuing. In background mode, a task ID is returned immediately and the result is automatically delivered back to the main Agent via a synthetic User message when done. If a subagent is stopped, times out, or fails before it finishes, the parent Agent still receives the text the subagent wrote during that run, marked as incomplete.
 
@@ -128,7 +128,7 @@ Without `model`, item-spawned subagents bind the pool's `default_model`. Without
 
 Without `resume_agent_ids`, the tool requires at least 2 items. With `resume_agent_ids`, it can resume one or more existing subagents. The tool supports up to 128 total subagents, waits for all of them to finish, and returns an aggregated report.
 
-Each subagent times out after 2 hours by default. Configure the limit with [`[swarm] timeout_ms`](../configuration/config-files.md#swarm) in `config.toml` or the `KIMI_CODE_SWARM_TIMEOUT_MS` environment variable. A value of `0` means no timeout. Print mode started with `kimi -p` defaults to no timeout. A timed-out subagent is aborted and marked as failed in the aggregated report.
+Each subagent times out after 2 hours by default. Configure the limit with [`[swarm] timeout_ms`](../configuration/config-files.md#swarm) in `config.toml` or the `KIMI_CODE_SWARM_TIMEOUT_MS` environment variable. A value of `0` means no timeout. Print mode started with `tea-code -p` defaults to no timeout. A timed-out subagent is aborted and marked as failed in the aggregated report.
 
 In the TUI, foreground swarms show a live `Agent swarm` progress panel above the input box. If a model response calls `AgentSwarm`, that call must be the only tool call in the response. To run multiple swarms, call one, wait for its result, then call the next, or combine the work into one swarm when a single template can cover it.
 
@@ -142,9 +142,9 @@ By default, the tool ramps up concurrency without an upper limit: 5 subagents st
 
 In the TUI, updates appear in the `Updates` panel above the input box, grouped by agent. Press `Ctrl-N` (or click the panel in fullscreen mode) to browse them. The panel folds when the turn ends and resets for the next main-agent turn.
 
-In the desktop app and the web UI (`kimi web`), each update appears in the conversation as a progress row showing its title; click it to read the message.
+In the desktop app and the web UI (`tea-code web`), each update appears in the conversation as a progress row showing its title; click it to read the message.
 
-The feature is experimental and off by default across surfaces, with separate profile buckets so CLI (`kimi` and `kimi web`) and Desktop toggles do not overwrite each other: in the TUI or `kimi web`, enable **NotifyUser tool** / **Progress updates** in `/lab` or Settings > Lab, set `[experimental.cli] notify_user = true` in `config.toml`, or set `KIMI_CODE_EXPERIMENTAL_NOTIFY_USER=1`; in the desktop app, enable **Progress updates** in Settings > Lab or set `[experimental.desktop] notify_user = true` in `config.toml`. Changes apply to sessions created afterwards; sessions created while it is disabled have neither the tool nor its prompt guidance.
+The feature is experimental and off by default across surfaces, with separate profile buckets so CLI (`tea-code` and `tea-code web`) and Desktop toggles do not overwrite each other: in the TUI or `tea-code web`, enable **NotifyUser tool** / **Progress updates** in `/lab` or Settings > Lab, set `[experimental.cli] notify_user = true` in `config.toml`, or set `KIMI_CODE_EXPERIMENTAL_NOTIFY_USER=1`; in the desktop app, enable **Progress updates** in Settings > Lab or set `[experimental.desktop] notify_user = true` in `config.toml`. Changes apply to sessions created afterwards; sessions created while it is disabled have neither the tool nor its prompt guidance.
 
 Existing sessions keep their notification tool availability and prompt unchanged, including after reopening. Turning the feature off hides the progress UI; any existing `NotifyUser` calls finish normally and report that the update was not displayed. Turning it back on restores display for sessions that already have the tool. If a session was created with the feature disabled, start a new session to use updates.
 
@@ -173,7 +173,7 @@ In the terminal, pressing `Enter` while the agent waits steers the message into 
 
 ## Scheduled Tasks
 
-Scheduled task tools allow the Agent to re-inject a prompt into the current session at a future time — either as a one-time reminder or as a recurring cron-triggered task (periodic checks, daily reports, deployment monitoring, etc.). Schedules are bound to the session and remain active when you resume it with `kimi --session`, but are not carried into a brand-new session. A single session can hold at most 50 active scheduled tasks. Set `KIMI_DISABLE_CRON=1` to disable them entirely; see [Environment Variables](../configuration/env-vars.md#runtime-switches).
+Scheduled task tools allow the Agent to re-inject a prompt into the current session at a future time — either as a one-time reminder or as a recurring cron-triggered task (periodic checks, daily reports, deployment monitoring, etc.). Schedules are bound to the session and remain active when you resume it with `tea-code --session`, but are not carried into a brand-new session. A single session can hold at most 50 active scheduled tasks. Set `KIMI_DISABLE_CRON=1` to disable them entirely; see [Environment Variables](../configuration/env-vars.md#runtime-switches).
 
 | Tool | Default Approval | Description |
 | --- | --- | --- |

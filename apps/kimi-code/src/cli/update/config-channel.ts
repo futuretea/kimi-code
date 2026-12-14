@@ -1,12 +1,14 @@
-import { createKimiHarness, resolveKimiHome } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness } from '@moonshot-ai/kimi-code-sdk';
 
 import { createKimiCodeHostIdentity } from '#/cli/host-identity';
+import { getDataDir } from '#/utils/data-dir';
 
 import type { UpdateChannel } from './types';
 
 export async function loadConfiguredUpdateChannel(version: string): Promise<UpdateChannel | null | undefined> {
   const harness = createKimiHarness({
-    homeDir: resolveKimiHome(),
+    homeDir: getDataDir(),
+    forwardTeaCodeHome: true,
     identity: createKimiCodeHostIdentity(version),
   });
   try {

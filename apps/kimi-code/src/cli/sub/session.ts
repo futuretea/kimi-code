@@ -99,6 +99,7 @@ function createDefaultSessionListDeps(
   const getHarness = (): KimiHarness => {
     harness ??= createKimiHarness({
       homeDir: createCliTelemetryBootstrap().homeDir,
+      forwardTeaCodeHome: true,
       identity,
       clientKind: CLI_CLIENT_KIND,
       telemetry: telemetryClient,

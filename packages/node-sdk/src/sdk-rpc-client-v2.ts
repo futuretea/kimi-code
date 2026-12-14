@@ -417,6 +417,7 @@ export interface SDKRpcClientV2Options {
    * source. Passed into the engine through `BootstrapInput.args.skillDirs`.
    */
   readonly skillDirs?: readonly string[];
+  readonly forwardTeaCodeHome?: boolean;
   readonly agentFiles?: readonly string[];
   readonly nonInteractive?: boolean;
   readonly telemetry?: TelemetryClient;
@@ -551,6 +552,7 @@ export class SDKRpcClientV2 extends SDKRpcClientBase {
         args: {
           requestHeaders: createKimiDefaultHeaders({ homeDir: this.homeDir, ...identity }),
           skillDirs: options.skillDirs,
+          forwardTeaCodeHome: options.forwardTeaCodeHome,
           agentFiles: options.agentFiles,
           nonInteractive: options.nonInteractive,
           uiCapabilities: options.uiCapabilities,
@@ -608,7 +610,7 @@ export class SDKRpcClientV2 extends SDKRpcClientBase {
   }
 
   async ensureConfigFile(): Promise<void> {
-    await ensureConfigFile(this.configPath);
+    await ensureConfigFile(this.configPath, this.app.accessor.get(IBootstrapService).args.forwardTeaCodeHome);
     if (process.platform === 'win32') {
       await this.app.accessor.get(IHostEnvironment).ready;
     }

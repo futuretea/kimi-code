@@ -126,7 +126,7 @@ vi.mock('node:child_process', async () => {
 
 function cacheWith(version: string): UpdateCache {
   return {
-    source: 'cdn',
+    source: 'npm-registry',
     channel: 'latest',
     checkedAt: '2026-04-23T08:00:00.000Z',
     latest: version,
@@ -145,7 +145,7 @@ function manifestFor(version: string, overrides: Partial<UpdateManifest> = {}): 
 
 function cacheWithManifest(manifest: UpdateManifest): UpdateCache {
   return {
-    source: 'cdn',
+    source: 'npm-registry',
     channel: 'latest',
     checkedAt: '2026-04-23T08:00:00.000Z',
     latest: manifest.version,
@@ -322,7 +322,7 @@ describe('runUpdatePreflight', () => {
     expect(detectInstallSource).toHaveBeenCalledTimes(1);
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['install', '-g', '@futuretea/tea-code@0.5.0'],
       {
         detached: true,
         stdio: 'ignore',
@@ -388,16 +388,16 @@ describe('runUpdatePreflight', () => {
     await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('exit');
     expect(mocks.promptForInstallChoice).toHaveBeenCalledWith(
       expect.objectContaining({
-        installCommand: 'npm install -g @moonshot-ai/kimi-code@0.5.0',
+        installCommand: 'npm install -g @futuretea/tea-code@0.5.0',
         installSource: 'npm-global',
       }),
     );
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['install', '-g', '@futuretea/tea-code@0.5.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
-    expect(stdout.join('')).toContain('Updated @moonshot-ai/kimi-code to 0.5.0');
+    expect(stdout.join('')).toContain('Updated @futuretea/tea-code to 0.5.0');
   });
 
   it('refreshes a stale cached target before showing the foreground install prompt', async () => {
@@ -415,15 +415,15 @@ describe('runUpdatePreflight', () => {
     expect(mocks.promptForInstallChoice).toHaveBeenCalledWith(
       expect.objectContaining({
         plan: upgradePlan('latest', '0.7.0'),
-        installCommand: 'npm install -g @moonshot-ai/kimi-code@0.7.0',
+        installCommand: 'npm install -g @futuretea/tea-code@0.7.0',
       }),
     );
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', '@moonshot-ai/kimi-code@0.7.0'],
+      ['install', '-g', '@futuretea/tea-code@0.7.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
-    expect(stdout.join('')).toContain('Updated @moonshot-ai/kimi-code to 0.7.0');
+    expect(stdout.join('')).toContain('Updated @futuretea/tea-code to 0.7.0');
   });
 
   it('falls back to the cached foreground prompt target when the refresh hangs', async () => {
@@ -443,7 +443,7 @@ describe('runUpdatePreflight', () => {
       expect(mocks.promptForInstallChoice).toHaveBeenCalledWith(
         expect.objectContaining({
           plan: upgradePlan('latest', '0.6.0'),
-          installCommand: 'npm install -g @moonshot-ai/kimi-code@0.6.0',
+          installCommand: 'npm install -g @futuretea/tea-code@0.6.0',
         }),
       );
     } finally {
@@ -462,7 +462,7 @@ describe('runUpdatePreflight', () => {
     await runUpdatePreflight('0.4.0', options);
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"pnpm.cmd"' : 'pnpm',
-      ['add', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['add', '-g', '@futuretea/tea-code@0.5.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
   });
@@ -481,7 +481,7 @@ describe('runUpdatePreflight', () => {
       await runUpdatePreflight('0.4.0', options);
       expect(mocks.spawn).toHaveBeenCalledWith(
         '"pnpm.cmd"',
-        ['add', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+        ['add', '-g', '@futuretea/tea-code@0.5.0'],
         { stdio: 'inherit', shell: true },
       );
     } finally {
@@ -500,7 +500,7 @@ describe('runUpdatePreflight', () => {
     await runUpdatePreflight('0.4.0', options);
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"yarn.cmd"' : 'yarn',
-      ['global', 'add', '@moonshot-ai/kimi-code@0.5.0'],
+      ['global', 'add', '@futuretea/tea-code@0.5.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
   });
@@ -516,72 +516,59 @@ describe('runUpdatePreflight', () => {
     await runUpdatePreflight('0.4.0', options);
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"bun.exe"' : 'bun',
-      ['add', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['add', '-g', '@futuretea/tea-code@0.5.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
   });
 
-  it('homebrew: prints manual brew upgrade command, does not spawn', async () => {
+  it('homebrew: prints manual npm update command, does not spawn', async () => {
     mocks.readUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.refreshUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.detectInstallSource.mockResolvedValue('homebrew');
     const { stdout, options } = captureOutput();
     await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
-    expect(stdout.join('')).toContain('brew upgrade kimi-code');
-    expect(stdout.join('')).toContain('Third-party sources may lag behind the official release.');
-    expect(stdout.join('')).toContain('https://www.kimi.com/code');
+    expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
     expect(promptForInstallChoice).not.toHaveBeenCalled();
     expect(mocks.spawn).not.toHaveBeenCalled();
   });
 
-  it('native: self-spawns the staged downloader sub-command', async () => {
+  it('native: prints manual npm update command and does not auto-install', async () => {
     disableAutoInstall();
     mocks.readUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.refreshUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.detectInstallSource.mockResolvedValue('native');
-    mocks.promptForInstallChoice.mockResolvedValue('install');
-    mockSpawnExit(0);
     const originalPlatform = process.platform;
     Object.defineProperty(process, 'platform', { value: 'darwin' });
     try {
       const { stdout, options } = captureOutput();
-      await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('exit');
-      expect(mocks.spawn).toHaveBeenCalledWith(
-        process.execPath,
-        ['__update_download', '0.5.0', '--manual'],
-        expect.objectContaining({ stdio: 'inherit' }),
-      );
-      expect(stdout.join('')).toContain('Updated @moonshot-ai/kimi-code to 0.5.0');
+      await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
+      expect(mocks.spawn).not.toHaveBeenCalled();
+      expect(promptForInstallChoice).not.toHaveBeenCalled();
+      expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
     } finally {
       Object.defineProperty(process, 'platform', { value: originalPlatform });
     }
   });
 
-  it('native on win32: auto-installs via the staged downloader sub-command', async () => {
+  it('native on win32: prints manual npm update command and does not auto-install', async () => {
     disableAutoInstall();
     mocks.readUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.refreshUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.detectInstallSource.mockResolvedValue('native');
-    mocks.promptForInstallChoice.mockResolvedValue('install');
-    mockSpawnExit(0);
     const originalPlatform = process.platform;
     Object.defineProperty(process, 'platform', { value: 'win32' });
     try {
       const { stdout, options } = captureOutput();
-      await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('exit');
-      expect(mocks.spawn).toHaveBeenCalledWith(
-        process.execPath,
-        ['__update_download', '0.5.0', '--manual'],
-        expect.objectContaining({ stdio: 'inherit' }),
-      );
-      expect(stdout.join('')).toContain('Updated @moonshot-ai/kimi-code to 0.5.0');
-      expect(stdout.join('')).not.toContain('Auto-update is not supported');
+      await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
+      expect(mocks.spawn).not.toHaveBeenCalled();
+      expect(promptForInstallChoice).not.toHaveBeenCalled();
+      expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
     } finally {
       Object.defineProperty(process, 'platform', { value: originalPlatform });
     }
   });
 
-  it('global region: derives install commands and site links from the .ai profile', async () => {
+  it('global region: uses npm install command regardless of region', async () => {
     vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.kimi.ai');
     resetKimiRegionCache();
     mocks.readUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
@@ -590,13 +577,13 @@ describe('runUpdatePreflight', () => {
     Object.defineProperty(process, 'platform', { value: 'win32' });
     try {
       expect(installCommandFor('native', '0.5.0', 'win32')).toBe(
-        'irm https://code.kimi.ai/kimi-code/install.ps1 | iex',
+        'npm install -g @futuretea/tea-code@0.5.0',
       );
 
       mocks.detectInstallSource.mockResolvedValue('homebrew');
       const brew = captureOutput();
       await expect(runUpdatePreflight('0.4.0', brew.options)).resolves.toBe('continue');
-      expect(brew.stdout.join('')).toContain('https://www.kimi.ai/code');
+      expect(brew.stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
       expect(mocks.spawn).not.toHaveBeenCalled();
     } finally {
       Object.defineProperty(process, 'platform', { value: originalPlatform });
@@ -610,7 +597,7 @@ describe('runUpdatePreflight', () => {
     mocks.detectInstallSource.mockResolvedValue('unsupported');
     const { stdout, options } = captureOutput();
     await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
-    expect(stdout.join('')).toContain('npm install -g @moonshot-ai/kimi-code@0.5.0');
+    expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
     expect(mocks.spawn).not.toHaveBeenCalled();
   });
 
@@ -635,7 +622,7 @@ describe('runUpdatePreflight', () => {
     const { stdout, stderr, options } = captureOutput();
     await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
     expect(stderr.join('')).toContain('warning: failed to install');
-    expect(stdout.join('')).not.toContain('Updated @moonshot-ai/kimi-code');
+    expect(stdout.join('')).not.toContain('Updated @futuretea/tea-code');
   });
 
   it('spawns the resolved absolute path instead of the bare command name', async () => {
@@ -654,7 +641,7 @@ describe('runUpdatePreflight', () => {
     expect(mocks.resolveCommandPath).toHaveBeenCalledWith(process.platform === 'win32' ? 'npm.cmd' : 'npm');
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? `"${resolvedCommand}"` : resolvedCommand,
-      ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['install', '-g', '@futuretea/tea-code@0.5.0'],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
   });
@@ -672,7 +659,7 @@ describe('runUpdatePreflight', () => {
 
     expect(mocks.spawn).not.toHaveBeenCalled();
     expect(stderr.join('')).toContain('warning: failed to install');
-    expect(stdout.join('')).not.toContain('Updated @moonshot-ai/kimi-code');
+    expect(stdout.join('')).not.toContain('Updated @futuretea/tea-code');
   });
 
   it('records a background install failure without spawning when the package manager cannot be resolved', async () => {
@@ -710,7 +697,7 @@ describe('runUpdatePreflight', () => {
     expect(promptForInstallChoice).not.toHaveBeenCalled();
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['install', '-g', '@futuretea/tea-code@0.5.0'],
       {
         detached: true,
         stdio: 'ignore',
@@ -753,7 +740,7 @@ describe('runUpdatePreflight', () => {
       await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
       expect(mocks.spawn).toHaveBeenCalledWith(
         '"npm.cmd"',
-        ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+        ['install', '-g', '@futuretea/tea-code@0.5.0'],
         { detached: true, stdio: 'ignore', shell: true, windowsHide: true },
       );
     } finally {
@@ -761,7 +748,7 @@ describe('runUpdatePreflight', () => {
     }
   });
 
-  it('native: retries the background install when an old active record has no live lock', async () => {
+  it('native: falls back to manual npm command instead of background auto-install', async () => {
     mocks.readUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.readUpdateInstallState.mockResolvedValue(installState({
       active: {
@@ -773,14 +760,11 @@ describe('runUpdatePreflight', () => {
     mocks.refreshUpdateCache.mockResolvedValue(cacheWith('0.5.0'));
     mocks.detectInstallSource.mockResolvedValue('native');
     mockSpawnExit(0);
-    const { options } = captureOutput();
+    const { stdout, options } = captureOutput();
 
     await expect(runUpdatePreflight('0.4.0', options)).resolves.toBe('continue');
-    expect(mocks.spawn).toHaveBeenCalledWith(
-      process.execPath,
-      ['__update_download', '0.5.0'],
-      expect.objectContaining({ detached: true, stdio: 'ignore' }),
-    );
+    expect(mocks.spawn).not.toHaveBeenCalled();
+    expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.5.0');
   });
 
   it('native: does not re-spawn while the install lock is genuinely held', async () => {
@@ -868,7 +852,7 @@ describe('runUpdatePreflight', () => {
     expect(promptForInstallChoice).not.toHaveBeenCalled();
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+      ['install', '-g', '@futuretea/tea-code@0.5.0'],
       {
         detached: true,
         stdio: 'ignore',
@@ -1020,7 +1004,7 @@ describe('runUpdatePreflight', () => {
     await expect(runUpdatePreflight('0.5.0', { ...options, track, logger })).resolves.toBe('continue');
 
     const rendered = stdout.join('');
-    expect(rendered).toContain('Kimi Code updated to v0.5.0');
+    expect(rendered).toContain('Tea Code updated to v0.5.0');
     expect(rendered).toContain(
       'https://moonshotai.github.io/kimi-code/en/release-notes/changelog.html',
     );
@@ -1055,7 +1039,7 @@ describe('runUpdatePreflight', () => {
 
     await expect(runUpdatePreflight('0.5.0', options)).resolves.toBe('continue');
 
-    expect(stdout.join('')).toContain('Kimi Code updated to v0.5.0');
+    expect(stdout.join('')).toContain('Tea Code updated to v0.5.0');
     expect(writeUpdateInstallState).toHaveBeenCalledWith(expect.objectContaining({
       active: null,
       lastFailure: null,
@@ -1128,7 +1112,7 @@ describe('runUpdatePreflight', () => {
 
       expect(mocks.spawn).toHaveBeenCalledWith(
         process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-        ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+        ['install', '-g', '@futuretea/tea-code@0.5.0'],
         {
           detached: true,
           stdio: 'ignore',
@@ -1259,7 +1243,7 @@ describe('runUpdatePreflight', () => {
 
       expect(mocks.spawn).toHaveBeenCalledWith(
         process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-        ['install', '-g', '@moonshot-ai/kimi-code@0.5.0'],
+        ['install', '-g', '@futuretea/tea-code@0.5.0'],
         {
           detached: true,
           stdio: 'ignore',
@@ -1351,7 +1335,7 @@ describe('runUpdatePreflight', () => {
 
       expect(mocks.spawn).toHaveBeenCalledWith(
         process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-        ['install', '-g', `@moonshot-ai/kimi-code@${NEXT_CANARY}`],
+        ['install', '-g', `@futuretea/tea-code@${NEXT_CANARY}`],
         {
           detached: true,
           stdio: 'ignore',
@@ -1460,7 +1444,7 @@ describe('runUpdatePreflight', () => {
       await expect(runUpdatePreflight('0.5.0', options)).resolves.toBe('continue');
 
       expect(refreshUpdateCache).toHaveBeenCalledWith({ channel: 'latest' });
-      expect(stdout.join('')).toContain('brew upgrade');
+      expect(stdout.join('')).toContain('npm install -g @futuretea/tea-code@0.6.0');
       expect(stdout.join('')).not.toContain('canary');
     });
 
@@ -1468,10 +1452,10 @@ describe('runUpdatePreflight', () => {
       mockSpawnExit(0);
       const plan = switchPlan('latest', 'canary', CANARY);
       expect(installCommandFor('native', CANARY, 'darwin', 'canary')).toBe(
-        'KIMI_CODE_UPDATE_CHANNEL=canary kimi update --yes',
+        `npm install -g @futuretea/tea-code@${CANARY}`,
       );
       expect(installCommandFor('native', CANARY, 'win32', 'canary')).toBe(
-        "$env:KIMI_CODE_UPDATE_CHANNEL='canary'; kimi update --yes",
+        `npm install -g @futuretea/tea-code@${CANARY}`,
       );
 
       await installUpdate('native', plan, 'darwin');
@@ -1559,7 +1543,7 @@ describe('runForcedUpgradePreflight', () => {
     }));
     expect(mocks.spawn).toHaveBeenCalledWith(
       process.platform === 'win32' ? '"npm.cmd"' : 'npm',
-      ['install', '-g', `@moonshot-ai/kimi-code@${target}`],
+      ['install', '-g', `@futuretea/tea-code@${target}`],
       { stdio: 'inherit', shell: process.platform === 'win32' ? true : undefined },
     );
   });
@@ -1632,8 +1616,8 @@ describe('runUpdatePreflight stable channel', () => {
 
   afterEach(() => { vi.clearAllMocks(); });
 
-  it('auto-installs a newer stable release on native with --channel stable', async () => {
-    mocks.detectInstallSource.mockResolvedValue('native');
+  it('auto-installs a newer stable release on npm-global with --channel stable', async () => {
+    mocks.detectInstallSource.mockResolvedValue('npm-global');
     const feed = { ...cacheWithManifest(releasedForEveryone('0.6.0')), channel: 'stable' as const };
     mocks.readUpdateCache.mockResolvedValue(feed);
     mocks.refreshUpdateCache.mockResolvedValue(feed);
@@ -1650,8 +1634,8 @@ describe('runUpdatePreflight stable channel', () => {
 
     expect(mocks.promptForInstallChoice).not.toHaveBeenCalled();
     expect(mocks.spawn).toHaveBeenCalledWith(
-      process.execPath,
-      ['__update_download', '0.6.0', '--channel', 'stable'],
+      process.platform === 'win32' ? '"npm.cmd"' : 'npm',
+      ['install', '-g', '@futuretea/tea-code@0.6.0'],
       expect.objectContaining({ detached: true }),
     );
   });

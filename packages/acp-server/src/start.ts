@@ -1,5 +1,7 @@
 import { Readable, Writable } from 'node:stream';
 
+import { createKimiDefaultHeaders } from '@moonshot-ai/kimi-code-oauth';
+
 import { ndJsonStream, type AgentConnection, type Stream } from '@agentclientprotocol/sdk';
 import {
   bootstrap,
@@ -22,11 +24,13 @@ import {
   resolveConfigPath,
   resolveKimiHome,
   resolveLoggingConfig,
+  type BootstrapInput,
   type ClientKind,
   type Scope,
   type ScopeSeed,
   sessionMediaOriginalsDir,
 } from '@moonshot-ai/agent-core-v2';
+import { IHostRequestHeaders } from '@moonshot-ai/agent-core-v2/features/providerCatalog/catalog/model/host-request-headers';
 import type { Klient } from '@moonshot-ai/klient';
 import { createKlient } from '@moonshot-ai/klient/memory';
 
@@ -43,6 +47,8 @@ export interface RunAcpServerOptions extends Omit<AcpServerOptions, 'resolveSess
   readonly configPath?: string;
   readonly input?: NodeJS.ReadableStream;
   readonly output?: NodeJS.WritableStream;
+  readonly clientIdentity?: BootstrapInput['clientIdentity'];
+  readonly forwardTeaCodeHome?: boolean;
   readonly extraSeeds?: ScopeSeed;
   readonly signal?: AbortSignal;
 }
@@ -71,21 +77,29 @@ export async function runAcpServerWithStream(
   const homeDir = resolveKimiHome(opts.homeDir);
   const configPath = resolveConfigPath({ homeDir, configPath: opts.configPath });
   const logging = resolveLoggingConfig({ homeDir, env: process.env });
+  const headerSeeds: ScopeSeed = opts.clientIdentity === undefined
+    ? []
+    : [[IHostRequestHeaders, {
+      headers: createKimiDefaultHeaders({ homeDir, ...opts.clientIdentity }),
+      thirdPartyHeaders: {},
+      restrictToManagedBaseUrl: true,
+    }]];
   const { app: core } = bootstrap(
     {
       homeDir,
       configPath,
       env: process.env,
-      clientIdentity: {
+      clientIdentity: opts.clientIdentity ?? {
         productName: opts.agentInfo?.name ?? 'kimi-code-acp',
         version: opts.agentInfo?.version ?? '0.0.0',
         platform: 'kimi_code_cli',
       },
       args: {
         clientKind: ACP_CLIENT_KIND,
+        forwardTeaCodeHome: opts.forwardTeaCodeHome,
       },
     },
-    [...logSeed(logging), ...(opts.extraSeeds ?? [])],
+    [...logSeed(logging), ...headerSeeds, ...(opts.extraSeeds ?? [])],
   );
   await core.accessor.get(IFlagService).ready;
 
@@ -107,6 +121,7 @@ export async function runAcpServerWithStream(
     disableAuth: opts.disableAuth,
     terminalAuthEnv: opts.terminalAuthEnv,
     terminalAuthLegacyCommand: opts.terminalAuthLegacyCommand,
+    terminalAuthLegacyArgs: opts.terminalAuthLegacyArgs,
     slashCommands: opts.slashCommands,
     resolveSessionMode: (sessionId) => {
       const session = getLiveSessionById(core.accessor, sessionId);

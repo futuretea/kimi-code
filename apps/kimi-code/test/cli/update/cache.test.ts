@@ -17,7 +17,7 @@ let dir: string;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'kimi-update-cache-'));
-  vi.stubEnv('KIMI_CODE_HOME', dir);
+  vi.stubEnv('TEA_CODE_HOME', dir);
 });
 
 afterEach(() => {
@@ -51,7 +51,7 @@ describe('update cache', () => {
 
   it('writes and reads back the cache from updates/latest.json', async () => {
     const cache = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'stable',
       checkedAt: '2026-04-23T08:00:00.000Z',
       latest: '0.5.0',
@@ -66,7 +66,7 @@ describe('update cache', () => {
 
   it('writes and reads back a cache carrying a rollout manifest', async () => {
     const cache = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'stable',
       checkedAt: '2026-04-23T08:00:00.000Z',
       latest: '0.5.0',
@@ -88,7 +88,7 @@ describe('update cache', () => {
 
   it('writes and reads back a canary channel cache', async () => {
     const cache = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'canary',
       checkedAt: '2026-10-26T01:00:00.000Z',
       latest: '2.4.0-canary.20261026010000-0123456',
@@ -109,7 +109,7 @@ describe('update cache', () => {
     writeFileSync(
       getUpdateStateFile(),
       JSON.stringify({
-        source: 'cdn',
+        source: 'npm-registry',
         checkedAt: '2026-04-23T08:00:00.000Z',
         latest: '0.5.0',
       }),
@@ -117,7 +117,7 @@ describe('update cache', () => {
     );
 
     await expect(readUpdateCache()).resolves.toEqual({
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'latest',
       checkedAt: '2026-04-23T08:00:00.000Z',
       latest: '0.5.0',
@@ -130,7 +130,7 @@ describe('update cache', () => {
     writeFileSync(
       getUpdateStateFile(),
       JSON.stringify({
-        source: 'cdn',
+        source: 'npm-registry',
         checkedAt: '2026-04-23T08:00:00.000Z',
         latest: '0.5.0',
         manifest: { version: 'not-semver', publishedAt: 'nope', rollout: 'bad' },
@@ -139,7 +139,7 @@ describe('update cache', () => {
     );
 
     await expect(readUpdateCache()).resolves.toEqual({
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'latest',
       checkedAt: '2026-04-23T08:00:00.000Z',
       latest: '0.5.0',

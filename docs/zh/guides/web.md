@@ -1,15 +1,15 @@
 # 在网页中使用
 
-Kimi Code Web 是 Kimi Code CLI 内置的浏览器图形界面：在终端运行 `kimi web`，就能在浏览器里新建会话、对话、处理审批、查看文件改动——界面更易读，会话和数据仍全部保存在你的本机。
+Kimi Code Web 是 Tea Code CLI 内置的浏览器图形界面：在终端运行 `tea-code web`，就能在浏览器里新建会话、对话、处理审批、查看文件改动——界面更易读，会话和数据仍全部保存在你的本机。
 
 ![Kimi Code Web 界面](../../media/kimi-web-ui.jpg)
 
 ## 开始使用
 
 <div class="step">
-<span class="step-num">1</span> <strong>安装并登录 Kimi Code CLI</strong>
+<span class="step-num">1</span> <strong>安装并登录 Tea Code CLI</strong>
 
-`kimi web` 是 CLI 的内置命令，未安装 CLI 时不可用。安装与登录见 [开始使用](./getting-started.md)。
+`tea-code web` 是 CLI 的内置命令，未安装 CLI 时不可用。安装与登录见 [开始使用](./getting-started.md)。
 </div>
 
 <div class="step">
@@ -59,7 +59,7 @@ Stop:    Ctrl+C
 
 Web 界面和 CLI 共享同一份登录态、配置（`config.toml`）和会话数据。浏览器标签页标题会显示当前项目与会话，便于在多个标签页之间区分任务。
 
-侧边栏的置顶、排序和布局，以及是否完成过引导，保存在数据目录的 `ui-preferences.json` 里（默认是 `~/.kimi-code/ui-preferences.json`），不随浏览器保存：换个端口打开 Web，或者用桌面端、远程控制打开，看到的都是同一份。浏览器里原有的这些设置，会在它第一次连上时自动带过来。
+侧边栏的置顶、排序和布局，以及是否完成过引导，保存在数据目录的 `ui-preferences.json` 里（默认是 `~/.tea-code/ui-preferences.json`），不随浏览器保存：换个端口打开 Web，或者用桌面端、远程控制打开，看到的都是同一份。浏览器里原有的这些设置，会在它第一次连上时自动带过来。
 
 Web 支持的斜杠命令见上文 [常用斜杠命令](#常用斜杠命令)，与 CLI 不完全一致；部分 CLI 指令在 Web 里有对应的图形入口（设置页、模型选择器、账户菜单、任务面板）。
 
@@ -89,7 +89,7 @@ Web 支持的斜杠命令见上文 [常用斜杠命令](#常用斜杠命令)，�
 
 ### 端口被占用了怎么办
 
-不用处理。`kimi web` 会自动用下一个端口重试（58628、58629……），以启动横幅里实际打印的地址为准。
+不用处理。`tea-code web` 会自动用下一个端口重试（58628、58629……），以启动横幅里实际打印的地址为准。
 
 ### 浏览器打不开地址
 
@@ -97,7 +97,7 @@ Web 支持的斜杠命令见上文 [常用斜杠命令](#常用斜杠命令)，�
 
 ### token 失效了怎么恢复
 
-运行 `kimi web rotate-token` 生成新 token，然后用启动横幅里的新地址重新打开。所有运行中的实例会自动换用新 token，无需重启。
+运行 `tea-code web rotate-token` 生成新 token，然后用启动横幅里的新地址重新打开。所有运行中的实例会自动换用新 token，无需重启。
 
 ### 同一 WiFi 下其他设备访问不到
 
@@ -107,5 +107,5 @@ Web 支持的斜杠命令见上文 [常用斜杠命令](#常用斜杠命令)，�
 
 - [print 模式](../reference/kimi-command.md#print-模式) — 单次执行、结构化输出与退出码
 - [与其他 Agent 协作](../customization/other-agents.md) — 从 Claude Code、Codex、Cursor 等 Agent 驱动与交接会话
-- [kimi 命令](../reference/kimi-command.md#kimi-web) — `kimi web` 的全部命令行选项
+- [kimi 命令](../reference/kimi-command.md#kimi-web) — `tea-code web` 的全部命令行选项
 - [远程控制](./remote-control.md) — 从公网任意设备远程查看和接管本机会话

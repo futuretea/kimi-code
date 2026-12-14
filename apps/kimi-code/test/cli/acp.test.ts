@@ -60,7 +60,10 @@ describe('kimi acp', () => {
     expect(optsArg).toEqual(
       expect.objectContaining({
         homeDir: getDataDir(),
-        agentInfo: { name: 'Kimi Code CLI', version: expect.any(String) },
+        forwardTeaCodeHome: true,
+        agentInfo: { name: 'Tea Code CLI', version: expect.any(String) },
+        clientIdentity: { productName: 'Kimi Code CLI', version: expect.any(String), platform: 'kimi_code_cli' },
+        terminalAuthLegacyArgs: ['acp', '--login'],
       }),
     );
     expect(finalizeHeadlessRun).toHaveBeenCalledTimes(1);
@@ -81,8 +84,8 @@ describe('kimi acp', () => {
     );
   });
 
-  it('forwards KIMI_CODE_HOME to terminalAuthEnv and homeDir when set', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', '/tmp/kimi-debug');
+  it('forwards TEA_CODE_HOME to terminalAuthEnv and homeDir when set', async () => {
+    vi.stubEnv('TEA_CODE_HOME', '/tmp/tea-debug');
     const program = new Command('kimi').exitOverride();
     registerAcpCommand(program);
 
@@ -91,22 +94,26 @@ describe('kimi acp', () => {
     const optsArg = vi.mocked(runAcpServer).mock.calls[0]?.[0];
     expect(optsArg).toEqual(
       expect.objectContaining({
-        homeDir: '/tmp/kimi-debug',
-        terminalAuthEnv: { KIMI_CODE_HOME: '/tmp/kimi-debug' },
+        homeDir: '/tmp/tea-debug',
+        terminalAuthEnv: { TEA_CODE_HOME: '/tmp/tea-debug' },
       }),
     );
   });
 
-  it('omits terminalAuthEnv when KIMI_CODE_HOME is unset', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', undefined);
+  it('omits terminalAuthEnv and ignores KIMI_CODE_HOME when TEA_CODE_HOME is unset', async () => {
+    vi.stubEnv('TEA_CODE_HOME', undefined);
+    vi.stubEnv('KIMI_CODE_HOME', '/tmp/kimi-debug');
     const program = new Command('kimi').exitOverride();
     registerAcpCommand(program);
 
     await program.parseAsync(['node', 'kimi', 'acp']);
 
     const optsArg = vi.mocked(runAcpServer).mock.calls[0]?.[0] as {
+      homeDir?: string;
       terminalAuthEnv?: unknown;
     };
+    expect(optsArg.homeDir).toBe(getDataDir());
+    expect(optsArg.homeDir).not.toBe('/tmp/kimi-debug');
     expect(optsArg.terminalAuthEnv).toBeUndefined();
   });
 

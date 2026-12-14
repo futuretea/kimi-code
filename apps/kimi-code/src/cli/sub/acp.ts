@@ -3,7 +3,7 @@ import type { Command } from 'commander';
 import { finalizeHeadlessRun } from '#/cli/headless-exit';
 import { signalExitCode } from '#/cli/run-prompt';
 import { getVersion } from '#/cli/version';
-import { KIMI_CODE_HOME_ENV, PROMPT_CLEANUP_TIMEOUT_MS } from '#/constant/app';
+import { ACP_NETWORK_PRODUCT, CLI_MSH_PLATFORM, KIMI_CODE_HOME_ENV, PROMPT_CLEANUP_TIMEOUT_MS } from '#/constant/app';
 import { getDataDir } from '#/utils/paths';
 
 import { parseRegionFlag, runLoginFlow } from './login-flow';
@@ -13,7 +13,7 @@ const ACP_SHUTDOWN_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 export function registerAcpCommand(parent: Command): void {
   parent
     .command('acp')
-    .description('Run kimi-code as an Agent Client Protocol (ACP) server over stdio.')
+    .description('Run tea-code as an Agent Client Protocol (ACP) server over stdio.')
     .option(
       '--login',
       'Run the device-code login flow then exit (entry point for ACP terminal-auth).',
@@ -37,6 +37,7 @@ export function registerAcpCommand(parent: Command): void {
       if (opts.login === true) {
         await runLoginFlow({
           region: opts.region === undefined ? undefined : parseRegionFlag(opts.region),
+          identity: { productName: ACP_NETWORK_PRODUCT, version: getVersion(), platform: CLI_MSH_PLATFORM },
         });
         return;
       }
@@ -61,9 +62,13 @@ export function registerAcpCommand(parent: Command): void {
       for (const signal of ACP_SHUTDOWN_SIGNALS) process.on(signal, onSignal);
       try {
         const { runAcpServer } = await import('@moonshot-ai/acp-server');
+        const version = getVersion();
         await runAcpServer({
           homeDir: getDataDir(),
-          agentInfo: { name: 'Kimi Code CLI', version: getVersion() },
+          forwardTeaCodeHome: true,
+          agentInfo: { name: 'Tea Code CLI', version },
+          clientIdentity: { productName: ACP_NETWORK_PRODUCT, version, platform: CLI_MSH_PLATFORM },
+          terminalAuthLegacyArgs: ['acp', '--login'],
           ...(terminalAuthEnv ? { terminalAuthEnv } : {}),
           ...(legacyCommand !== undefined && legacyCommand.length > 0
             ? { terminalAuthLegacyCommand: legacyCommand }

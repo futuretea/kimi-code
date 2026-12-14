@@ -162,7 +162,7 @@ describe('WorktreeCreationController', () => {
     expect(host.exitWithError).toHaveBeenCalledWith(
       [
         `error: A worktree already exists at ${WORKTREE_PATH}.`,
-        'To resume its last session, use kimi -r. To start a new session in it, use /worktree.',
+        'To resume its last session, use tea-code -r. To start a new session in it, use /worktree.',
       ].join('\n'),
     );
     expect(host.mountEditorReplacement).not.toHaveBeenCalled();

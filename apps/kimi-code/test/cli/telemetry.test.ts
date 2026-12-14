@@ -48,6 +48,14 @@ vi.mock('@moonshot-ai/kimi-code-sdk/lite', async (importOriginal) => {
   };
 });
 
+vi.mock('#/utils/paths', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('#/utils/paths')>();
+  return {
+    ...actual,
+    getDataDir: () => '/home/.tea-code',
+  };
+});
+
 describe('initializeServerTelemetry', () => {
   beforeEach(() => {
     vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.kimi.com');
@@ -75,7 +83,7 @@ describe('initializeServerTelemetry', () => {
         model: 'kimi-k2',
         enabled: true,
         deviceId: 'device-123',
-        homeDir: '/home/.kimi-code',
+        homeDir: '/home/.tea-code',
       }),
     );
     expect(client).toEqual(

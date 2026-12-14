@@ -4,8 +4,8 @@ import { appendFileSync } from 'node:fs';
 const repo = process.env.GITHUB_REPOSITORY;
 const branch = process.env.GITHUB_REF_NAME;
 const sha = process.env.RELEASE_SHA || process.env.GITHUB_SHA;
-if (!['push', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME) || !branch?.startsWith('release/') || process.env.GITHUB_REF !== `refs/heads/${branch}`) {
-  throw new Error('Publication requires a release branch run');
+if (!['push', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME) || branch !== 'tea/moonshot-2100' || process.env.GITHUB_REF !== `refs/heads/${branch}`) {
+  throw new Error('Publication requires the Tea Code release branch run');
 }
 if (!/^[a-f0-9]{40}$/.test(sha ?? '')) throw new Error('Release SHA must be a full commit SHA');
 const pages = JSON.parse(execFileSync('gh', [

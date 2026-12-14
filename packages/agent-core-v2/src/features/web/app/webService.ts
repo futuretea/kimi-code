@@ -1,11 +1,13 @@
 import {
   KIMI_CODE_PROVIDER_NAME,
+  isManagedKimiCodeBaseUrl,
   kimiCodeBaseUrl,
 } from '@moonshot-ai/kimi-code-oauth';
 import { IOAuthService } from '#/features/auth/auth';
 import { SERVICES_SECTION, type ServicesConfig } from '#/features/web/config/configSection';
 import { IAgentIdentity } from '#/app/agentIdentity/agentIdentity';
 import { IBootstrapService } from '#/app/bootstrap/bootstrap';
+import { IHostRequestHeaders } from '#/features/providerCatalog/catalog/model/host-request-headers';
 import { IConfigService } from '#/app/config/config';
 import { ITelemetryService } from '#/app/telemetry/telemetry';
 import { isOAuthCatalogVendor } from '#/features/providerCatalog/catalog/provider/provider-definition';
@@ -27,6 +29,7 @@ export class WebFetchService implements IWebFetchService {
     @IConfigService private readonly config: IConfigService,
     @IAgentIdentity private readonly identity: IAgentIdentity,
     @ITelemetryService private readonly telemetry: ITelemetryService,
+    @IHostRequestHeaders private readonly hostHeaders: IHostRequestHeaders,
   ) {
     this.localFetcher = this.createLocalFetcher();
   }
@@ -52,7 +55,12 @@ export class WebFetchService implements IWebFetchService {
       baseUrl: fetchConfig.baseUrl,
       tokenProvider,
       apiKey: nonEmptyString(fetchConfig.apiKey),
-      defaultHeaders: { ...this.identity.current().requestHeaders },
+      defaultHeaders: {
+        ...(this.hostHeaders?.restrictToManagedBaseUrl &&
+        isManagedKimiCodeBaseUrl(fetchConfig.baseUrl.replace(/\/fetch\/?$/, ''))
+          ? this.hostHeaders.headers
+          : this.identity.current().requestHeaders),
+      },
       customHeaders: fetchConfig.customHeaders,
       localFallback: this.localFetcher,
       telemetry: this.telemetry,
@@ -75,7 +83,12 @@ export class WebFetchService implements IWebFetchService {
     return new MoonshotFetchURLProvider({
       baseUrl,
       tokenProvider,
-      defaultHeaders: { ...this.bootstrap.args.requestHeaders },
+      defaultHeaders: {
+        ...(this.hostHeaders?.restrictToManagedBaseUrl &&
+        isManagedKimiCodeBaseUrl(provider.baseUrl ?? kimiCodeBaseUrl())
+          ? this.hostHeaders.headers
+          : this.bootstrap.args.requestHeaders),
+      },
       customHeaders: provider.customHeaders,
       localFallback: this.localFetcher,
       telemetry: this.telemetry,

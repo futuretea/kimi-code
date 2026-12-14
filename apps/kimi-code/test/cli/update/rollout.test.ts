@@ -320,7 +320,7 @@ describe('resolveUpdateDeviceId', () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'kimi-rollout-device-id-'));
-    vi.stubEnv('KIMI_CODE_HOME', dir);
+    vi.stubEnv('TEA_CODE_HOME', dir);
   });
 
   afterEach(() => {

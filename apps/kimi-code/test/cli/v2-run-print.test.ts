@@ -46,7 +46,6 @@ import {
   ErrorCodes,
   makeAgentScopeContext,
   makeSessionContext,
-  resolveKimiHome,
   type BootstrapInput,
   type Event2,
 } from '@moonshot-ai/agent-core-v2';
@@ -60,6 +59,7 @@ import {
 } from '@moonshot-ai/kimi-code-sdk';
 
 import { CLI_SHUTDOWN_TIMEOUT_MS, CLI_USER_AGENT_PRODUCT } from '#/constant/app';
+import { getDataDir } from '#/utils/paths';
 
 import { runV2Print } from '../../src/cli/v2/run-v2-print';
 import { resetKimiRegionCache } from '../../src/utils/region';
@@ -471,7 +471,7 @@ describe('runV2Print', () => {
       content: [{ type: 'text', text: 'say hello' }],
       attributes: { origin: { kind: 'user' } },
     });
-    expect(stderr.write).toHaveBeenNthCalledWith(1, 'kimi version 1.2.3-test\n');
+    expect(stderr.write).toHaveBeenNthCalledWith(1, 'tea-code version 1.2.3-test\n');
     expect(stderr.text()).toContain('Warning: deprecated setting\n');
     expect(stderr.text()).toContain('Error: config could not be read\n');
     expect(stderr.text().match(/working/g)).toHaveLength(1);
@@ -879,7 +879,7 @@ describe('runV2Print', () => {
     await runV2Print(opts({ session: 'ses_1' }) as never, '1.2.3-test', { stdout, stderr });
 
     expect(stderr.text()).toContain(
-      'Session "ses_1" is in Plan mode, and its plan cannot be approved in print mode; review it with `kimi -r ses_1`.',
+      'Session "ses_1" is in Plan mode, and its plan cannot be approved in print mode; review it with `tea-code -r ses_1`.',
     );
     const plan = agentServices.get(IAgentPlanService) as { cancel: ReturnType<typeof vi.fn> };
     expect(plan.cancel).not.toHaveBeenCalled();
@@ -1163,7 +1163,7 @@ describe('runV2Print', () => {
     expect(telemetry.addAppender).toHaveBeenCalledTimes(1);
     expect(mocks.initializeTelemetry).toHaveBeenCalledTimes(1);
     expect(mocks.initializeTelemetry).toHaveBeenCalledWith({
-      homeDir: resolveKimiHome(),
+      homeDir: getDataDir(),
       deviceId: 'device-1',
       appName: CLI_USER_AGENT_PRODUCT,
       version: '1.2.3-test',

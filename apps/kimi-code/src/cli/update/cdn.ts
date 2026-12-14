@@ -6,6 +6,7 @@ import {
   kimiCodeCdnLatestJsonUrl,
   kimiCodeCdnLatestUrl,
   kimiCodeCdnStableChannelUrl,
+  NPM_PACKAGE_NAME,
 } from '#/constant/app';
 
 import type { UpdateChannel, UpdateManifest } from './types';
@@ -111,6 +112,24 @@ export interface ChannelFeed {
   readonly channel: UpdateChannel;
   readonly latest: string | null;
   readonly manifest: UpdateManifest | null;
+}
+
+export async function fetchNpmChannelFeed(
+  channel: UpdateChannel,
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = CDN_FETCH_TIMEOUT_MS,
+): Promise<ChannelFeed> {
+  const tag = channel === 'canary' ? 'canary' : 'latest';
+  const url = `https://registry.npmjs.org/${encodeURIComponent(NPM_PACKAGE_NAME)}/${tag}`;
+  return fetchWithTimeout(fetchImpl, url, timeoutMs, async (response) => {
+    if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`);
+    const { version } = z
+      .object({
+        version: z.string().refine((value) => valid(value) !== null, { error: 'invalid semver' }),
+      })
+      .parse(await response.json());
+    return { channel, latest: version, manifest: null };
+  });
 }
 
 export async function fetchChannelFeed(

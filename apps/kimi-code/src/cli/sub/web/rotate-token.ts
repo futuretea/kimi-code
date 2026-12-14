@@ -22,7 +22,7 @@ export function registerRotateTokenCommand(server: Command): void {
 
         process.stdout.write(`\n  ${chalk.bold('New server token:')} ${token}\n\n`);
 
-        const instance = await getLiveServerInstance();
+        const instance = await getLiveServerInstance(getDataDir());
         if (instance !== undefined) {
           for (const { label, url: href } of accessUrlLines(instance.host, instance.port, token)) {
             const [base, frag] = splitTokenFragment(href);

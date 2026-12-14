@@ -582,4 +582,23 @@ describe('ensureFdPath OpenHarmony branch', () => {
     expect(probe.exec).toHaveBeenCalledWith(['chmod', '755', remoteBin]);
     expect(probe.exec).toHaveBeenCalledWith(['/system/bin/chmod', '755', remoteBin]);
   });
+
+  it('reads the region marker from the supplied shareDir instead of KIMI_CODE_HOME when resolveRegion is omitted', () => {
+    const upstreamHome = join(fakeShare, 'upstream-home');
+    const teaHome = join(fakeShare, 'tea-home');
+    mkdirSync(upstreamHome, { recursive: true });
+    mkdirSync(teaHome, { recursive: true });
+    writeFileSync(join(upstreamHome, 'region'), 'global\n');
+    writeFileSync(join(teaHome, 'region'), 'mainland-cn\n');
+    vi.stubEnv('KIMI_CODE_HOME', upstreamHome);
+    vi.stubEnv('KIMI_CODE_REGION', '');
+    vi.stubEnv('KIMI_CODE_OAUTH_HOST', '');
+    try {
+      expect(fdArchiveUrl(OHOS_FD_ASSET, undefined, teaHome)).toBe(
+        `https://code.kimi.com/kimi-code/fd/${OHOS_FD_ASSET}`,
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

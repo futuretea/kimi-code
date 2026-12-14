@@ -581,7 +581,7 @@ describe('KimiTUI startup', () => {
 
   it('reports the legacy survey setting migration and applies the migrated value', async () => {
     const homeDir = mkdtempSync(join(tmpdir(), 'kimi-tui-survey-home-'));
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('TEA_CODE_HOME', homeDir);
     try {
       writeFileSync(join(homeDir, 'tui.toml'), 'disable_feedback_survey = true\n');
       const setConfig = vi.fn(async () => ({}));
@@ -626,7 +626,7 @@ describe('KimiTUI startup', () => {
     'reports $action for the legacy survey setting migration',
     async ({ legacy, configured, action, reportedConfigured }) => {
       const homeDir = mkdtempSync(join(tmpdir(), 'kimi-tui-survey-home-'));
-      vi.stubEnv('KIMI_CODE_HOME', homeDir);
+      vi.stubEnv('TEA_CODE_HOME', homeDir);
       try {
         writeFileSync(join(homeDir, 'tui.toml'), `disable_feedback_survey = ${String(legacy)}\n`);
         const setConfig = vi.fn(async () => ({}));
@@ -2448,7 +2448,7 @@ describe('KimiTUI startup', () => {
     picker.handleInput('\u001B[B');
     picker.handleInput('\r');
 
-    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && kimi --resume ${quoteShellArg('ses-other-cwd')}`;
+    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && tea-code --resume ${quoteShellArg('ses-other-cwd')}`;
     await vi.waitFor(() => {
       expect(copyTextToClipboardMock).toHaveBeenCalledWith(expectedResumeCmd);
     });
@@ -2488,7 +2488,7 @@ describe('KimiTUI startup', () => {
     picker.handleInput('\u001B[B');
     picker.handleInput('\r');
 
-    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && kimi --resume ${quoteShellArg('ses-other-cwd')}`;
+    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && tea-code --resume ${quoteShellArg('ses-other-cwd')}`;
     await vi.waitFor(() => {
       expect(copyTextToClipboardMock).toHaveBeenCalledWith(expectedResumeCmd);
     });
@@ -2531,7 +2531,7 @@ describe('KimiTUI startup', () => {
       expect(stop).toHaveBeenCalledWith(0);
     });
     expect(resumeSession).not.toHaveBeenCalled();
-    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && kimi --resume ${quoteShellArg('ses-other-cwd')}`;
+    const expectedResumeCmd = `cd ${quoteShellArg(otherDir)} && tea-code --resume ${quoteShellArg('ses-other-cwd')}`;
     expect(copyTextToClipboardMock).toHaveBeenCalledWith(expectedResumeCmd);
     expect(stop).toHaveBeenCalledOnce();
   });
@@ -4721,7 +4721,7 @@ describe('KimiTUI startup', () => {
 
   it('writes display state after rendering a once banner', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kimi-startup-banner-'));
-    vi.stubEnv('KIMI_CODE_HOME', dir);
+    vi.stubEnv('TEA_CODE_HOME', dir);
 
     try {
       const banner = {
@@ -4773,7 +4773,7 @@ describe('KimiTUI startup', () => {
 
   it('does not write display state for an always banner', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kimi-startup-banner-'));
-    vi.stubEnv('KIMI_CODE_HOME', dir);
+    vi.stubEnv('TEA_CODE_HOME', dir);
 
     try {
       const banner = {
@@ -5398,7 +5398,7 @@ describe('KimiTUI work location', () => {
   });
 
   it('reloads input history when switching working directories', async () => {
-    vi.stubEnv('KIMI_CODE_HOME', tempDir('kimi-location-home-'));
+    vi.stubEnv('TEA_CODE_HOME', tempDir('kimi-location-home-'));
     const projectA = tempDir('kimi-location-a-');
     const projectB = tempDir('kimi-location-b-');
     await appendInputHistory(getInputHistoryFile(projectA), { content: 'typed in A' });
@@ -7185,7 +7185,7 @@ describe('OSC 7577 program resume lifecycle', () => {
     expect(events()).toEqual([
       {
         kind: 'resume',
-        argv: ['kimi', '-r', 'ses-first'],
+        argv: ['tea-code', '-r', 'ses-first'],
         cwd: '/tmp/proj-a',
       },
     ]);
@@ -7221,7 +7221,7 @@ describe('OSC 7577 program resume lifecycle', () => {
     expect(events()).toEqual([
       {
         kind: 'resume',
-        argv: ['kimi', '-r', 'ses-resumed'],
+        argv: ['tea-code', '-r', 'ses-resumed'],
         cwd: '/tmp/proj-a',
       },
     ]);
@@ -7248,21 +7248,21 @@ describe('OSC 7577 program resume lifecycle', () => {
       content: 'initial message',
     });
     expect(events()).toEqual([
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
     ]);
 
     tui.setExternalEditorRunning(true);
     expect(events()).toHaveLength(1);
     tui.setExternalEditorRunning(false);
     expect(events()).toEqual([
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
     ]);
 
     await tui.createNewSession();
     expect(events()).toEqual([
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-old'], cwd: '/tmp/proj-a' },
       { kind: 'clear' },
     ]);
   });
@@ -7314,7 +7314,7 @@ describe('OSC 7577 program resume lifecycle', () => {
     });
     expect(tui.hasSessionContent()).toBe(true);
     expect(events()).toEqual([
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-undo'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-undo'], cwd: '/tmp/proj-a' },
     ]);
 
     await handleUndoCommand(tui, '1');
@@ -7322,7 +7322,7 @@ describe('OSC 7577 program resume lifecycle', () => {
     expect(undoHistory).toHaveBeenCalledWith(1);
     expect(tui.hasSessionContent()).toBe(false);
     expect(events()).toEqual([
-      { kind: 'resume', argv: ['kimi', '-r', 'ses-undo'], cwd: '/tmp/proj-a' },
+      { kind: 'resume', argv: ['tea-code', '-r', 'ses-undo'], cwd: '/tmp/proj-a' },
       { kind: 'clear' },
     ]);
   });

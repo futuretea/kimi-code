@@ -6,6 +6,7 @@ import {
 import {
   KIMI_REGION_PROFILES,
   OAuthAccessDeniedError,
+  type KimiHostIdentity,
   type KimiRegion,
 } from '@moonshot-ai/kimi-code-oauth';
 import {
@@ -40,12 +41,15 @@ export function parseRegionFlag(value: string): KimiRegion {
   return value;
 }
 
-export async function runLoginFlow(options: { region?: KimiRegion } = {}): Promise<void> {
+export async function runLoginFlow(
+  options: { region?: KimiRegion; identity?: KimiHostIdentity } = {},
+): Promise<void> {
   const region = options.region ?? regionForBareLogin(persistedKimiOAuthRef());
-  const identity = createKimiCodeHostIdentity();
+  const identity = options.identity ?? createKimiCodeHostIdentity();
   const bootstrap = createCliTelemetryBootstrap();
   const harness = createKimiHarness({
     homeDir: bootstrap.homeDir,
+    forwardTeaCodeHome: true,
     identity,
     uiMode: 'cli',
     clientKind: CLI_CLIENT_KIND,

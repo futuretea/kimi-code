@@ -6,7 +6,6 @@ import {
   isKimiError,
   log,
   resolveGlobalLogPath,
-  resolveKimiHome,
   type TelemetryClient,
 } from '@moonshot-ai/kimi-code-sdk';
 import {
@@ -24,6 +23,7 @@ import { runHeadlessMigrate, type MigrateCommandOptions } from '#/migration/inde
 import { installNativeModuleHook } from '#/native/module-hook';
 import { cleanupStaleNativeCacheForCurrent } from '#/native/native-assets';
 import { runNativeAssetSmokeIfRequested } from '#/native/smoke';
+import { getDataDir } from '#/utils/paths';
 import { startupTrace } from '#/utils/startup-trace';
 
 import { createProgram } from './commands';
@@ -131,6 +131,7 @@ export async function handleUpgradeCommand(version: string, yes: boolean): Promi
   };
   const harness = createKimiHarness({
     homeDir: telemetryBootstrap.homeDir,
+    forwardTeaCodeHome: true,
     identity: createKimiCodeHostIdentity(version),
     clientKind: CLI_CLIENT_KIND,
     telemetry: telemetryClient,
@@ -170,22 +171,25 @@ const MIGRATE_CLI_OPTIONS: CLIOptions = {
 };
 
 export function main(): void {
+  process.env['TEA_CODE_HOME'] = getDataDir();
+  const version = getVersion();
+  process.env['KIMI_MSH_VERSION'] ??= version;
   process.title = PROCESS_NAME;
   installCrashHandlers();
   void maybeRelaunchWithStagedNativeUpdate({
     exePath: process.execPath,
     argv: process.argv,
     env: process.env,
-    currentVersion: getVersion(),
+    currentVersion: version,
     isNative: detectNativeInstall(),
   })
     .catch(() => false)
     .then((relaunched) => {
-      if (!relaunched) bootstrap();
+      if (!relaunched) bootstrap(version);
     });
 }
 
-function bootstrap(): void {
+function bootstrap(version: string): void {
   const programResumeToken = takeProgramResumeToken(process.env);
   installGlobalProxyDispatcher();
   installNativeModuleHook();
@@ -196,8 +200,6 @@ function bootstrap(): void {
       cleanupStaleNativeCacheForCurrent();
     } catch {}
   });
-
-  const version = getVersion();
 
   const program = createProgram(
     version,
@@ -221,7 +223,7 @@ function bootstrap(): void {
               operation,
             }),
           );
-          process.stderr.write(`See log: ${resolveGlobalLogPath(resolveKimiHome())}\n`);
+          process.stderr.write(`See log: ${resolveGlobalLogPath(getDataDir())}\n`);
           process.exit(1);
         });
     },
@@ -229,7 +231,7 @@ function bootstrap(): void {
       void handleMigrateCommand(version, migrateOptions).catch(async (error: unknown) => {
         await logStartupFailure('run migration', error);
         process.stderr.write(formatStartupError(error, { operation: 'run migration' }));
-        process.stderr.write(`See log: ${resolveGlobalLogPath(resolveKimiHome())}\n`);
+        process.stderr.write(`See log: ${resolveGlobalLogPath(getDataDir())}\n`);
         process.exit(1);
       });
     },
@@ -244,7 +246,7 @@ function bootstrap(): void {
       void handleUpgradeCommand(version, yes).catch(async (error: unknown) => {
         await logStartupFailure('upgrade', error);
         process.stderr.write(formatStartupError(error, { operation: 'upgrade' }));
-        process.stderr.write(`See log: ${resolveGlobalLogPath(resolveKimiHome())}\n`);
+        process.stderr.write(`See log: ${resolveGlobalLogPath(getDataDir())}\n`);
         process.exit(1);
       });
     },

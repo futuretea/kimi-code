@@ -373,7 +373,7 @@ async function handleBuiltInSlashCommand(
       return;
     }
     case 'version':
-      host.showStatus(`Kimi Code v${host.state.appState.version}`);
+      host.showStatus(`Tea Code v${host.state.appState.version}`);
       return;
     case 'new': {
       await host.waitForSessionAssembly();

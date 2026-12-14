@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-const STRIPPED_PREFIXES = ['KIMI_', 'GIT_'];
+const STRIPPED_PREFIXES = ['KIMI_', 'TEA_CODE_', 'GIT_'];
 
 const STRIPPED_KEYS = new Set([
   'OPENAI_API_KEY',

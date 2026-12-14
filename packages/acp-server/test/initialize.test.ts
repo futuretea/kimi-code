@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { PassThrough, Readable, Writable } from 'node:stream';
 
 import { ndJsonStream } from '@agentclientprotocol/sdk';
-import { describe, expect, it } from 'vitest';
+import { IBootstrapService, IConfigService } from '@moonshot-ai/agent-core-v2';
+import { IAgentIdentity } from '@moonshot-ai/agent-core-v2/app/agentIdentity/agentIdentity';
+import { IHostRequestHeaders } from '@moonshot-ai/agent-core-v2/features/providerCatalog/catalog/model/host-request-headers';
+import { resolveOutboundHeaders } from '@moonshot-ai/agent-core-v2/features/providerCatalog/catalog/providerCatalogService';
+import { IWebFetchService } from '@moonshot-ai/agent-core-v2/features/web/app/web';
+import { IWebSearchProviderService } from '@moonshot-ai/agent-core-v2/features/web/app/webSearch/webSearch';
+import { describe, expect, it, vi } from 'vitest';
 
 import { removeDirectory } from '@moonshot-ai/testkit/fixtures';
 
@@ -67,6 +73,13 @@ describe('acp-server initialize handshake', () => {
       try {
         const stream = ndJsonStream(Writable.toWeb(toClient), Readable.toWeb(toAgent));
         const server = await runAcpServerWithStream(stream, { homeDir });
+        const bootstrap = server.core.accessor.get(IBootstrapService);
+        expect(bootstrap.clientIdentity).toEqual({
+          productName: 'kimi-code-acp',
+          version: '0.0.0',
+          platform: 'kimi_code_cli',
+        });
+        expect(bootstrap.args.requestHeaders).toEqual({});
 
         const request = {
           jsonrpc: '2.0',
@@ -141,6 +154,13 @@ describe('acp-server initialize handshake', () => {
       try {
         const stream = ndJsonStream(Writable.toWeb(toClient), Readable.toWeb(toAgent));
         const server = await runAcpServerWithStream(stream, { homeDir });
+        const bootstrap = server.core.accessor.get(IBootstrapService);
+        expect(bootstrap.clientIdentity).toEqual({
+          productName: 'kimi-code-acp',
+          version: '0.0.0',
+          platform: 'kimi_code_cli',
+        });
+        expect(bootstrap.args.requestHeaders).toEqual({});
 
         toAgent.write(
           `${JSON.stringify({
@@ -166,8 +186,129 @@ describe('acp-server initialize handshake', () => {
   );
 
   it(
-    'advertises terminal-auth with forwarded env and the legacy _meta fallback',
+    'derives the network identity from custom agent metadata when no identity is supplied',
     async () => {
+      const homeDir = await mkdtemp(join(tmpdir(), 'acp-server-identity-'));
+      const toAgent = new PassThrough();
+      const toClient = new PassThrough();
+      try {
+        const agentInfo = { name: 'Custom ACP Client', version: '1.2.3' };
+        const stream = ndJsonStream(Writable.toWeb(toClient), Readable.toWeb(toAgent));
+        const server = await runAcpServerWithStream(stream, { homeDir, agentInfo });
+        try {
+          toAgent.write(`${JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'initialize',
+            params: { protocolVersion: 1, clientCapabilities: {} },
+          })}\n`);
+
+          const response = await readOneMessage(toClient);
+          expect(response.error).toBeUndefined();
+          expect(response.result).toMatchObject({ agentInfo });
+          const bootstrap = server.core.accessor.get(IBootstrapService);
+          expect(bootstrap.clientIdentity).toEqual({
+            productName: 'Custom ACP Client',
+            version: '1.2.3',
+            platform: 'kimi_code_cli',
+          });
+          expect(bootstrap.args.requestHeaders).toEqual({});
+          expect(server.core.accessor.get(IHostRequestHeaders).headers).toEqual({});
+          expect((await server.core.accessor.get(IAgentIdentity).resolved()).requestHeaders).toEqual({});
+        } finally {
+          await server.close();
+          toAgent.end();
+          toClient.end();
+        }
+      } finally {
+        await removeDirectory(homeDir);
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'keeps the Tea display name separate from the Kimi network identity',
+    async () => {
+      const homeDir = await mkdtemp(join(tmpdir(), 'acp-server-identity-'));
+      const toAgent = new PassThrough();
+      const toClient = new PassThrough();
+      try {
+        const agentInfo = { name: 'Tea Code CLI', version: '2.10.0' };
+        const clientIdentity = { productName: 'Kimi Code CLI', version: '2.10.0', platform: 'kimi_code_cli' as const };
+        const stream = ndJsonStream(Writable.toWeb(toClient), Readable.toWeb(toAgent));
+        const server = await runAcpServerWithStream(stream, { homeDir, agentInfo, clientIdentity });
+        try {
+          toAgent.write(`${JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'initialize',
+            params: { protocolVersion: 1, clientCapabilities: {} },
+          })}\n`);
+
+          const response = await readOneMessage(toClient);
+          expect(response.error).toBeUndefined();
+          expect(response.result).toMatchObject({ agentInfo });
+          const bootstrap = server.core.accessor.get(IBootstrapService);
+          expect(bootstrap.clientIdentity).toEqual(clientIdentity);
+          expect(bootstrap.args.requestHeaders).toEqual({});
+          const headers = server.core.accessor.get(IHostRequestHeaders);
+          expect((await server.core.accessor.get(IAgentIdentity).resolved()).requestHeaders).toEqual({});
+          expect(resolveOutboundHeaders('kimi', undefined, headers)).toMatchObject({
+            'User-Agent': 'Kimi Code CLI/2.10.0',
+            'X-Msh-Version': '2.10.0',
+            'X-Msh-Platform': 'kimi_code_cli',
+          });
+          expect(resolveOutboundHeaders('anthropic', undefined, headers)).toEqual({});
+          expect(resolveOutboundHeaders('kimi', undefined, headers, 'https://proxy.example.test/v1')).toEqual({});
+          expect(resolveOutboundHeaders('kimi', undefined, headers, 'https://api.kimi.com/coding/v1')).toMatchObject({
+            'User-Agent': 'Kimi Code CLI/2.10.0',
+            'X-Msh-Version': '2.10.0',
+          });
+          const config = server.core.accessor.get(IConfigService);
+          await config.set('services', {
+            moonshotFetch: { baseUrl: 'https://fetch.example.test/fetch', apiKey: 'YOUR_API_KEY' },
+            moonshotSearch: { baseUrl: 'https://search.example.test/search', apiKey: 'YOUR_API_KEY' },
+          });
+          const fetchMock = vi.fn(async (_input: string | URL, _init?: RequestInit) => ({
+            status: 200,
+            text: async () => 'page',
+            json: async () => ({ search_results: [] }),
+          }));
+          vi.stubGlobal('fetch', fetchMock);
+          try {
+            const fetcher = server.core.accessor.get(IWebFetchService).getUrlFetcher();
+            await fetcher.fetch('https://example.test/page');
+            const requestHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Record<string, string>;
+            expect(requestHeaders['User-Agent']).toBeUndefined();
+            expect(requestHeaders['X-Msh-Device-Id']).toBeUndefined();
+            const search = server.core.accessor.get(IWebSearchProviderService).getWebSearchProvider();
+            expect(search).toBeDefined();
+            await search!.search('example');
+            const searchHeaders = fetchMock.mock.calls[1]?.[1]?.headers as Record<string, string>;
+            expect(searchHeaders['User-Agent']).toBeUndefined();
+            expect(searchHeaders['X-Msh-Device-Id']).toBeUndefined();
+          } finally {
+            vi.unstubAllGlobals();
+          }
+        } finally {
+          await server.close();
+          toAgent.end();
+          toClient.end();
+        }
+      } finally {
+        await removeDirectory(homeDir);
+      }
+    },
+    30_000,
+  );
+
+  it.each([
+    { legacyArgs: undefined, expected: ['login'] },
+    { legacyArgs: ['acp', '--login'], expected: ['acp', '--login'] },
+  ])(
+    'advertises terminal-auth with forwarded env and legacy args $expected',
+    async ({ legacyArgs, expected }) => {
       const homeDir = await mkdtemp(join(tmpdir(), 'acp-server-auth-'));
       const toAgent = new PassThrough();
       const toClient = new PassThrough();
@@ -177,6 +318,7 @@ describe('acp-server initialize handshake', () => {
           homeDir,
           terminalAuthEnv: { KIMI_CODE_HOME: '/tmp/sandbox' },
           terminalAuthLegacyCommand: '/opt/kimi/bin/kimi',
+          terminalAuthLegacyArgs: legacyArgs,
         });
 
         toAgent.write(
@@ -202,7 +344,7 @@ describe('acp-server initialize handshake', () => {
         expect(method.env).toEqual({ KIMI_CODE_HOME: '/tmp/sandbox' });
         expect(method._meta?.['terminal-auth']).toMatchObject({
           command: '/opt/kimi/bin/kimi',
-          args: ['login'],
+          args: expected,
           env: { KIMI_CODE_HOME: '/tmp/sandbox' },
         });
 

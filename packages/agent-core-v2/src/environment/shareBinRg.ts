@@ -14,13 +14,14 @@ export function isOpenHarmonyEnvironment(environment?: Environment): boolean {
   return platform === 'openharmony';
 }
 
-export function getShareBinRgPath(): string {
+export function getShareBinRgPath(shareDir?: string): string {
+  if (shareDir !== undefined && shareDir !== '') return join(shareDir, 'bin', rgBinaryName());
   const override = process.env['KIMI_CODE_HOME'];
   if (override !== undefined && override !== '') return join(override, 'bin', rgBinaryName());
   return join(homedir(), '.kimi-code', 'bin', rgBinaryName());
 }
 
-export function shareBinRgPath(environment: Environment | undefined): string {
+export function shareBinRgPath(environment: Environment | undefined, shareDir?: string): string {
   if (isRemoteEnvironment(environment)) {
     const homeDir = environment.host?.homeDir;
     if (homeDir !== undefined) {
@@ -28,7 +29,7 @@ export function shareBinRgPath(environment: Environment | undefined): string {
       return environment.path?.join(homeDir, '.kimi-code', 'bin', binary) ?? `${homeDir}/.kimi-code/bin/${binary}`;
     }
   }
-  return getShareBinRgPath();
+  return getShareBinRgPath(shareDir);
 }
 
 function rgBinaryName(): string {

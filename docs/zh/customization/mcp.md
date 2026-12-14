@@ -1,6 +1,6 @@
 # Model Context Protocol
 
-[Model Context Protocol（MCP）](https://modelcontextprotocol.io/) 是一个开放协议，让模型可以安全地调用外部工具，例如读取 GitHub issues、查询数据库或操作本地文件。Kimi Code CLI 作为 MCP client 连接这些 server，把外部工具与内置工具一起交给 Agent 使用。
+[Model Context Protocol（MCP）](https://modelcontextprotocol.io/) 是一个开放协议，让模型可以安全地调用外部工具，例如读取 GitHub issues、查询数据库或操作本地文件。Tea Code CLI 作为 MCP client 连接这些 server，把外部工具与内置工具一起交给 Agent 使用。
 
 接入一个 MCP server 只需选择连接方式并写入 `mcp.json`，或在 TUI 中运行 `/mcp-config` 交互式添加。工具默认按需加载以节省上下文；会话启动最多等待首轮工具发现 2 秒，慢启动的 server 会在后台继续连接。
 
@@ -16,7 +16,7 @@
 
 配置分用户级和项目级两层，同名 server 以项目级为准：
 
-- **用户级**：`~/.kimi-code/mcp.json`，跨项目共享；设置 `KIMI_CODE_HOME` 时位于 `$KIMI_CODE_HOME/mcp.json`。
+- **用户级**：`~/.tea-code/mcp.json`，跨项目共享；设置 `TEA_CODE_HOME` 时位于 `$TEA_CODE_HOME/mcp.json`。
 - **项目级**：仓库根目录下的 `.kimi-code/mcp.json`，只对当前仓库生效。在仓库子目录启动时同样读取根目录配置，每个 worktree 读取各自的文件。
 
 在 TUI 中运行 `/mcp-config` 可交互式增删改 server，运行 `/mcp` 查看连接状态。合并与生效规则如下：
@@ -84,7 +84,7 @@ Agent 调用 MCP 授权工具并获准执行后，仍需在服务商网页确认
 项目级 `mcp.json` 可以执行本地命令，因此只在受信任的工作区启用：
 
 - **交互式会话**：发现未信任项目的 MCP server 时，终端会列出传输方式和启动目标。核对命令、参数或远程 URL 后选择 `Trust and continue` 启用；选择 `Exit` 则退出且不启用。
-- **无头运行**：CI 中的 `kimi -p` 等场景无法弹窗确认，未信任工作区的项目级 server 默认禁用。可将 [`KIMI_CODE_TRUST_WORKSPACE`](../configuration/env-vars.md#运行时开关) 设为 `1` 信任当前进程，或在 `config.toml` 中设置 [`[workspace] require_trust = false`](../configuration/config-files.md#workspace-trust) 全局关闭检查；后者仅在所有工作区均可信时使用。
+- **无头运行**：CI 中的 `tea-code -p` 等场景无法弹窗确认，未信任工作区的项目级 server 默认禁用。可将 [`KIMI_CODE_TRUST_WORKSPACE`](../configuration/env-vars.md#运行时开关) 设为 `1` 信任当前进程，或在 `config.toml` 中设置 [`[workspace] require_trust = false`](../configuration/config-files.md#workspace-trust) 全局关闭检查；后者仅在所有工作区均可信时使用。
 
 ## 连接、超时与重连
 

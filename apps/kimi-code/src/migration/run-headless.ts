@@ -1,13 +1,14 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { resolveKimiHome } from '@moonshot-ai/kimi-code-sdk/lite';
 import {
   runMigration,
   type MigrationPlan,
   type MigrationReport,
   type MigrationScope,
 } from '@moonshot-ai/migration-legacy';
+
+import { getDataDir } from '#/utils/paths';
 
 import { detectPendingMigration } from './detect-pending';
 import { resolveLegacySourceHome, sameLegacyPath } from './legacy-source';
@@ -46,7 +47,7 @@ export async function runHeadlessMigrate(
     env: deps?.env ?? process.env,
     userHome: deps?.userHome ?? homedir(),
     cwd: deps?.cwd ?? process.cwd(),
-    targetHome: deps?.targetHome ?? resolveKimiHome(),
+    targetHome: deps?.targetHome ?? getDataDir(),
     write: deps?.write ?? defaultWrite,
   };
   const log = (msg: string): void => {
@@ -96,6 +97,7 @@ export async function runHeadlessMigrate(
       scope,
       source: source.sourceHome,
       target: resolved.targetHome,
+      conflictNoticeHome: '~/.tea-code',
       plansSourceDir: plansSourceHome,
       onProgress: (msg) => log(`step: ${msg}`),
       onSessionProgress: (done, total) => log(`sessions: translating ${done}/${total}`),

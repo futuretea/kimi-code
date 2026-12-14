@@ -6,8 +6,8 @@ const command = process.argv[2];
 const repo = process.env.GITHUB_REPOSITORY;
 const sha = process.env.RELEASE_SHA || process.env.GITHUB_SHA;
 const branch = process.env.GITHUB_REF_NAME;
-if (process.env.GITHUB_REF !== `refs/heads/${branch}` || !branch?.startsWith('release/')) {
-  throw new Error('Select a release/* branch');
+if (process.env.GITHUB_REF !== `refs/heads/${branch}` || branch !== 'tea/moonshot-2100') {
+  throw new Error('Select the tea/moonshot-2100 release branch');
 }
 if (!/^[a-f0-9]{40}$/.test(sha ?? '')) {
   throw new Error('Release SHA must be a full commit SHA');
@@ -24,7 +24,7 @@ for (const pkg of plan.packages) {
     throw new Error(`Release plan no longer matches ${pkg.path}`);
   }
 }
-const cli = plan.packages.find((entry) => entry.name === '@moonshot-ai/kimi-code');
+const cli = plan.packages.find((entry) => entry.name === '@futuretea/tea-code');
 if (command === 'check-cli-retry') {
   const tag = process.env.RELEASE_TAG;
   if (!cli || tag !== `${cli.name}@${cli.version}`) throw new Error('CLI tag does not match the release plan');

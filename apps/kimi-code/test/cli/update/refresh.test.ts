@@ -24,7 +24,7 @@ describe('refreshUpdateCache', () => {
     });
 
     const written = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'latest',
       checkedAt: '2026-05-20T12:34:56.000Z',
       latest: '0.5.0',
@@ -44,7 +44,7 @@ describe('refreshUpdateCache', () => {
     });
 
     const written = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'canary',
       checkedAt: '2026-05-20T12:34:56.000Z',
       latest: '0.5.0',
@@ -64,7 +64,7 @@ describe('refreshUpdateCache', () => {
     });
 
     const written = {
-      source: 'cdn',
+      source: 'npm-registry',
       channel: 'latest',
       checkedAt: '2026-05-20T12:34:56.000Z',
       latest: '0.5.0',

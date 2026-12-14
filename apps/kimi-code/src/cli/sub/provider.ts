@@ -17,6 +17,7 @@ import type { Command } from 'commander';
 import { createKimiCodeHostIdentity, createKimiCodeUserAgent } from '#/cli/host-identity';
 import { CLI_CLIENT_KIND } from '#/constant/app';
 import { fetchCatalogOrBuiltIn } from '#/utils/catalog-fetch';
+import { getDataDir } from '#/utils/paths';
 
 interface WritableLike {
   write(chunk: string): boolean;
@@ -488,7 +489,12 @@ function resolveDeps(overrides: Partial<ProviderDeps> = {}): ResolvedProviderDep
     getHarness:
       overrides.getHarness ??
       (() => {
-        harness ??= createKimiHarness({ identity, clientKind: CLI_CLIENT_KIND });
+        harness ??= createKimiHarness({
+          homeDir: getDataDir(),
+          forwardTeaCodeHome: true,
+          identity,
+          clientKind: CLI_CLIENT_KIND,
+        });
         return harness;
       }),
     stdout: overrides.stdout ?? process.stdout,

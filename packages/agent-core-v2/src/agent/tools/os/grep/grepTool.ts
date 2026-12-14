@@ -8,6 +8,7 @@ import {
 } from '#/tool/toolContract';
 import { ITelemetryService } from '#/app/telemetry/telemetry';
 import { IOAuthService } from '#/features/auth/auth';
+import { IBootstrapService } from '#/app/bootstrap/bootstrap';
 import { registerAgentToolService } from '#/agent/toolRegistry/toolContribution';
 import type { IHostEnvironment } from '#/os/interface/hostEnvironment';
 import type { IHostFileSystem } from '#/os/interface/hostFileSystem';
@@ -75,6 +76,7 @@ export class GrepTool implements IGrepTool {
     @ITelemetryService private readonly telemetry: ITelemetryService,
     @ISessionSkillCatalog private readonly skillCatalog?: ISessionSkillCatalog,
     @IOAuthService private readonly auth?: IOAuthService,
+    @IBootstrapService private readonly bootstrap?: IBootstrapService,
   ) {}
 
   private workspace(view: EnvironmentWorkspaceView): WorkspaceConfig {
@@ -144,11 +146,13 @@ export class GrepTool implements IGrepTool {
       return { isError: true, output: 'Aborted before search started' };
     }
 
+    const shareDir = this.bootstrap?.args.forwardTeaCodeHome ? this.bootstrap.homeDir : undefined;
     const pathClass = env.pathClass;
     let rgPath: string;
     try {
       const resolution = await ensureRgPath(this.createRgProbe(processService, workspace.workspaceDir), {
         signal,
+        shareDir,
         allowCachedFallback: true,
         environment,
         resolveRegion: () => this.auth?.getRegion(),
@@ -165,7 +169,7 @@ export class GrepTool implements IGrepTool {
         return { isError: true, output: 'Grep aborted' };
       }
       this.telemetry.track2('grep_tool_rg_fallback', { outcome: 'failed' });
-      return { isError: true, output: rgUnavailableMessage(error, environment) };
+      return { isError: true, output: rgUnavailableMessage(error, environment, shareDir) };
     }
 
     let runResult: RunRgResult;
@@ -192,7 +196,7 @@ export class GrepTool implements IGrepTool {
         runResult = retryRun;
       }
     } catch (error) {
-      return { isError: true, output: formatSpawnError(error, environment) };
+      return { isError: true, output: formatSpawnError(error, environment, shareDir) };
     }
 
     const { exitCode, stderrText, bufferTruncated, stderrTruncated, timedOut } = runResult;
@@ -364,9 +368,9 @@ registerAgentToolService(IGrepTool, GrepTool, {
   requiredEnvironmentCapabilities: ['fs', 'process'],
 });
 
-function formatSpawnError(error: unknown, environment: Environment): string {
+function formatSpawnError(error: unknown, environment: Environment, shareDir?: string): string {
   return isHostFsNotFound(error)
-    ? rgUnavailableMessage(error, environment)
+    ? rgUnavailableMessage(error, environment, shareDir)
     : error instanceof Error
       ? error.message
       : String(error);

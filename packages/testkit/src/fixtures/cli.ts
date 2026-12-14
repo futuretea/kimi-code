@@ -40,6 +40,7 @@ export function kimiCliEnv(home: TestHome, set: Readonly<Record<string, string |
     set: {
       ...osHomeEnv(home.home),
       KIMI_CODE_HOME: home.dataDir,
+      TEA_CODE_HOME: home.dataDir,
       KIMI_CODE_BASE_URL: KIMI_SERVICE_URL,
       KIMI_CODE_NO_AUTO_UPDATE: '1',
       KIMI_CODE_TRUST_WORKSPACE: '1',

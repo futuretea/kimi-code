@@ -1,5 +1,5 @@
 import { writeUpdateCache } from './cache';
-import { fetchChannelFeed, type ChannelFeed } from './cdn';
+import { fetchNpmChannelFeed, type ChannelFeed } from './cdn';
 import { type UpdateCache, type UpdateChannel } from './types';
 
 export interface RefreshUpdateCacheDeps {
@@ -20,14 +20,14 @@ export async function refreshUpdateCache(
   const channel = overrides.channel;
   const resolved = {
     fetchLatest:
-      overrides.fetchLatest ?? (() => fetchChannelFeed(channel, undefined, overrides.timeoutMs)),
+      overrides.fetchLatest ?? (() => fetchNpmChannelFeed(channel, undefined, overrides.timeoutMs)),
     writeCache: overrides.writeCache ?? writeUpdateCache,
     now: overrides.now ?? (() => new Date()),
   };
 
   const { latest, manifest } = await resolved.fetchLatest();
   const cache: UpdateCache = {
-    source: 'cdn',
+    source: 'npm-registry',
     channel,
     checkedAt: resolved.now().toISOString(),
     latest,

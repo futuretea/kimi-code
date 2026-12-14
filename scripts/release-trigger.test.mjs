@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('./release-trigger.mjs', import.meta.url));
 const sha = 'a'.repeat(40);
-const branch = 'release/test';
+const branch = 'tea/moonshot-2100';
 const repo = 'example/project';
 const dirs = [];
 const pr = {
@@ -78,8 +78,12 @@ await test('manual release runs can target the exact commit', () => {
   assert.equal(result.output, 'publish=true\n');
 });
 
-await test('main and invalid SHA cannot authorize publishing', () => {
-  for (const env of [{ GITHUB_REF_NAME: 'main', GITHUB_REF: 'refs/heads/main' }, { GITHUB_SHA: 'abc', RELEASE_SHA: '' }]) {
+await test('main, previous Tea release lines and invalid SHA cannot authorize publishing', () => {
+  for (const env of [
+    { GITHUB_REF_NAME: 'main', GITHUB_REF: 'refs/heads/main' },
+    { GITHUB_REF_NAME: 'tea/moonshot-241', GITHUB_REF: 'refs/heads/tea/moonshot-241' },
+    { GITHUB_SHA: 'abc', RELEASE_SHA: '' },
+  ]) {
     const result = run({}, env);
     assert.notEqual(result.status, 0);
     assert.equal(result.calls.length, 0);
