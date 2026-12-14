@@ -4,6 +4,12 @@
 
 ### Minor Changes
 
+- 8a97965: Sync Tea Code with upstream Kimi Code 2.10.0.
+
+## 2.10.0
+
+### Minor Changes
+
 - [#4845](https://github.com/MoonshotAI/kimi-code/pull/4845) [`827dc5f`](https://github.com/MoonshotAI/kimi-code/commit/827dc5f507be6660e63b772b3d28fa64bbedfea2) Thanks [@sailist](https://github.com/sailist)! - Remove global full-text search (`/api/v1/search` and its config keys are no longer available) and replace the minidb session index with a single backend built on Node.js `node:sqlite` that falls back to reading session files directly when unavailable.
 
 - [#5722](https://github.com/MoonshotAI/kimi-code/pull/5722) [`dc4014a`](https://github.com/MoonshotAI/kimi-code/commit/dc4014accfbe80c61ed2f0e8a71339878d471843) Thanks [@tpoisonooo](https://github.com/tpoisonooo)! - Add the TowerExec JavaScript sandbox (`tower.*`) as tower mode's single orchestration tool, replacing the individual Tower tools. Enable it with the `tower` experiment and `/tower on`.
