@@ -178,9 +178,13 @@ function checkCutlineLiterals(root, branch) {
     (t) => {
       const parsed = parseJsonSafe(t);
       if (!parsed.ok) return `invalid JSON (${parsed.error})`;
-      return parsed.value.baseBranch === branch && parsed.value.changelog?.[1]?.repo === 'futuretea/kimi-code';
+      const changelog = parsed.value.changelog;
+      const usesLocalChangelog =
+        changelog === '@changesets/cli/changelog' ||
+        (Array.isArray(changelog) && changelog.length === 2 && changelog[0] === '@changesets/cli/changelog');
+      return parsed.value.baseBranch === branch && usesLocalChangelog;
     },
-    `baseBranch must be '${branch}' and changelog repo must be 'futuretea/kimi-code'`,
+    `baseBranch must be '${branch}' and changelog must be '@changesets/cli/changelog' (never '@changesets/changelog-github')`,
   );
   mustMatch('scripts/release-trigger.mjs', (t) => t.includes(`branch !== '${branch}'`), `missing branch !== '${branch}' guard`);
   mustMatch('scripts/release-trigger.test.mjs', (t) => t.includes(`const branch = '${branch}';`), `missing const branch = '${branch}';`);
@@ -295,6 +299,21 @@ function listPendingChangesets(root) {
   return readdirSync(csDir).filter((f) => f.endsWith('.md') && f !== 'README.md');
 }
 
+function findAuthorMentions(text) {
+  const hits = [];
+  const re = /(?:^|[^A-Za-z0-9_./@`])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)(?=$|[^A-Za-z0-9_/-])/g;
+  for (const match of text.matchAll(re)) {
+    hits.push(`@${match[1]}`);
+  }
+  return [...new Set(hits)];
+}
+
+function extractTopChangelogSection(changelog, version) {
+  const heading = `## ${version}`;
+  const sections = changelog.split(/(?=^## )/m);
+  return sections.find((section) => section.split(/\r?\n/, 1)[0]?.trim() === heading) ?? null;
+}
+
 function checkVersionAndChangesets(root, targetVersion, preRelease) {
   const pkgText = readText(root, 'apps/kimi-code/package.json');
   if (!pkgText) return { id: 'version-and-changesets', ok: false, detail: 'Missing apps/kimi-code/package.json' };
@@ -310,6 +329,16 @@ function checkVersionAndChangesets(root, targetVersion, preRelease) {
     }
     if (files.length > 0) {
       errors.push(`Residual pending changeset(s) on released branch: ${files.join(', ')}`);
+    }
+    const changelogText = readText(root, 'apps/kimi-code/CHANGELOG.md');
+    const topSection = changelogText ? extractTopChangelogSection(changelogText, targetVersion) : null;
+    if (!topSection) {
+      errors.push(`apps/kimi-code/CHANGELOG.md is missing top section '## ${targetVersion}'`);
+    } else {
+      const mentions = findAuthorMentions(topSection);
+      if (mentions.length > 0) {
+        errors.push(`apps/kimi-code/CHANGELOG.md ## ${targetVersion} contains @mentions: ${mentions.join(', ')}`);
+      }
     }
     return {
       id: 'version-and-changesets',
@@ -330,10 +359,16 @@ function checkVersionAndChangesets(root, targetVersion, preRelease) {
   const errors = [];
   let maxSeenRank = 0;
   for (const file of files) {
-    const parsed = parseChangesetFrontmatter(readFileSync(join(root, '.changeset', file), 'utf-8'));
+    const rawContent = readFileSync(join(root, '.changeset', file), 'utf-8');
+    const parsed = parseChangesetFrontmatter(rawContent);
     if (!parsed.ok) {
       errors.push(`.changeset/${file}: ${parsed.error}`);
       continue;
+    }
+    const body = rawContent.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, '');
+    const mentions = findAuthorMentions(body);
+    if (mentions.length > 0) {
+      errors.push(`.changeset/${file}: contains forbidden author @mentions: ${mentions.join(', ')}`);
     }
     for (const { pkg, bump } of parsed.entries) {
       if (pkg === '@moonshot-ai/kimi-code') {

@@ -21,7 +21,7 @@
 不要把架构规范或历史经验重新手写进临时提示词，直接消费本发行线根目录的 4 个文件：
 
 1. **架构边界、原语与禁区**：`CONTRACT.md`（4 类允许差异 + 发行治理豁免、唯一入口原语表、明确非目标）
-2. **历史踩坑、审查 Pass 与发版门禁**：`REVIEW.md`（先读消费协议与 10 条付过代价的坑，再按 4 道 Pass 验收）
+2. **历史踩坑、审查 Pass 与发版门禁**：`REVIEW.md`（先读消费协议与 11 条付过代价的坑，再按 4 道 Pass 验收）
 3. **静态机械门禁**：`tea-guard.yaml`（零 plugin，`tea-guard check --all --format agent` 与 `--diff <TAG>`）
 4. **动态基线/切线/diff 校验**：`scripts/check-rebrand.mjs`（校验 `<TAG>` 祖先、12 处切线字面量、Web/Desktop UI 零改动、共享包版本、changesets 改挂与精确 `+1` bump 裁剪、diff 归类）
 
@@ -32,7 +32,7 @@
 1. **建线并迁移最小 diff**
    - 从 `<TAG>`（`<SHA>`）切出新 worktree 与分支 `tea/moonshot-<N>`（不得从 `main` 切，不得把新线合进旧线）。
    - 将上一轮 `tea/moonshot-<PREV>` 的最小 re-brand 变更与 5 个治理文件（`CONTRACT.md`、`REVIEW.md`、`tea-guard.yaml`、`RE-BRAND-PROMPT.md`、`scripts/check-rebrand.mjs`）移植到新线。
-   - 按 `CONTRACT.md` 同步 12 处切线字面量至 `tea/moonshot-<N>`；将 `apps/kimi-code/package.json` 置为距 `<VER>` 恰好 1 步的 pre-release 版本（连续迭代沿用上一已发布 Tea 版本；跨多版本跳跃如 `2.4.1 → 2.10.0` 则置为 `2.9.0`），并配置指向 `@futuretea/tea-code` 的 changeset 使其单次 `changeset version` 精确到达 `<VER>`（不改共享包版本）。
+   - 按 `CONTRACT.md` 同步 12 处切线字面量至 `tea/moonshot-<N>`，并确保 `.changeset/config.json` 使用 `"@changesets/cli/changelog"`（禁用 `@changesets/changelog-github`）；将 `apps/kimi-code/package.json` 置为距 `<VER>` 恰好 1 步的 pre-release 版本（连续迭代沿用上一已发布 Tea 版本；跨多版本跳跃如 `2.4.1 → 2.10.0` 则置为 `2.9.0`），并配置指向 `@futuretea/tea-code` 的 changeset 使其单次 `changeset version` 精确到达 `<VER>`（不改共享包版本，且文案严禁 `@` 上游作者）。
 2. **机械门禁初筛（秒级定位上游变动）**
    - 运行 `tea-guard check --all --format agent`：用 `docs` 检查发现上游重构挪动的接缝文件，用 `graph`/`pattern` 发现上游新增的 `resolveKimiHome`、裸 `KIMI_CODE_HOME` / `.kimi-code`、复活的 CDN 更新器或非 npm-only release job。
    - 运行 `tea-guard check --diff <TAG> --format agent`：校验 12 处切线文件 `co-change` 同步。
@@ -45,7 +45,7 @@
    - 提交后复核 `git diff <TAG>..HEAD` 未被 pre-commit `oxlint --fix` 污染。
 5. **授权发版与安装核验**
    - 未获明确授权不执行提交、推送、打 tag 或发版。
-   - 获授权后按 `REVIEW.md` 走 `changeset-release/tea/moonshot-<N>` → `tea/moonshot-<N>` version PR 触发 `release.yml`（`candidate` 自检 + npm 发布）；发布后重跑 `node scripts/check-rebrand.mjs --base <TAG> --branch tea/moonshot-<N> --version <VER>`，并在干净临时 `HOME` 实测 `npm install @futuretea/tea-code@<VER>`。
+   - 获授权后按 `REVIEW.md` 走 `changeset-release/tea/moonshot-<N>` → `tea/moonshot-<N>` version PR 触发 `release.yml`（`candidate` 自检 + npm 发布）；发布或编辑 GitHub Release Note 时严禁 `@` 上游作者；发布后重跑 `node scripts/check-rebrand.mjs --base <TAG> --branch tea/moonshot-<N> --version <VER>`，并在干净临时 `HOME` 实测 `npm install @futuretea/tea-code@<VER>`。
 
 ---
 
